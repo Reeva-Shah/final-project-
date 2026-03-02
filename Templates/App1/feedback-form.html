@@ -1,0 +1,240 @@
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form · {{ seminar.topic|default:"Seminar" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0f1419;
+            --color-surface: #1a2332;
+            --color-surface-hover: #232f42;
+            --color-border: rgba(255, 255, 255, 0.08);
+            --color-text: #f0f4f8;
+            --color-text-muted: #8b9eb5;
+            --color-accent: #3b82f6;
+            --color-accent-hover: #2563eb;
+            --color-success: #22c55e;
+            --color-error: #ef4444;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .feedback-page { font-family: 'DM Sans', sans-serif; background: var(--color-bg); color: var(--color-text); min-height: 100vh; }
+        .feedback-header { padding: 1.25rem 2rem; background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10; }
+        .feedback-header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .feedback-logo { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 600; color: var(--color-text); text-decoration: none; }
+        .feedback-container { max-width: 720px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+        .feedback-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); }
+        .feedback-card .seminar-topic { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.35rem; letter-spacing: -0.02em; }
+        .feedback-card .seminar-faculty { color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+
+        .feedback-progress { margin-bottom: 2rem; }
+        .feedback-progress-bar { height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+        .feedback-progress-fill { height: 100%; background: var(--color-accent); border-radius: 2px; transition: width 0.3s ease; }
+        .feedback-progress-text { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.5rem; }
+
+        .feedback-question { margin-bottom: 1.75rem; }
+        .feedback-question label { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--color-text); }
+        .feedback-question textarea { width: 100%; min-height: 100px; padding: 1rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text); font-size: 1rem; font-family: inherit; resize: vertical; transition: border-color 0.2s; }
+        .feedback-question textarea:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .feedback-question textarea.invalid { border-color: var(--color-error); }
+        .feedback-question .char-count { font-size: 0.8rem; color: var(--color-text-muted); text-align: right; margin-top: 0.35rem; }
+
+        .feedback-submit { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+        .feedback-submit .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem 1.75rem; background: var(--color-accent); color: white; border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+        .feedback-submit .btn:hover:not(:disabled) { background: var(--color-accent-hover); }
+        .feedback-submit .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .feedback-submit .btn.loading .btn-text { visibility: hidden; }
+        .feedback-submit .btn { position: relative; }
+        .feedback-submit .btn.loading::after { content: ""; position: absolute; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="feedback-page">
+    <header class="feedback-header">
+        <div class="feedback-header-inner">
+            <a href="#" class="feedback-logo">Seminar Feedback</a>
+            <span class="feedback-progress-text" id="progressText">0 / 8 answered</span>
+        </div>
+    </header>
+
+    <main class="feedback-container">
+        <div class="feedback-card">
+            <h3 class="seminar-topic">{{ seminar.topic }}</h3>
+            <p class="seminar-faculty">Faculty: {{ seminar.faculty }}</p>
+
+            <div class="feedback-progress">
+                <div class="feedback-progress-bar">
+                    <div class="feedback-progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <form method="POST" id="feedbackForm">
+                {% csrf_token %}
+
+                <div class="feedback-question">
+                    <label for="q1">1. How would you rate the overall quality of this seminar?</label>
+                    <textarea
+                        name="q1"
+                        id="q1"
+                        required
+                        maxlength="500"
+                        placeholder="Share your overall impression of the seminar"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q1">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q2">2. How clear and engaging was the faculty’s presentation style?</label>
+                    <textarea
+                        name="q2"
+                        id="q2"
+                        required
+                        maxlength="500"
+                        placeholder="Comment on clarity, pace, and engagement"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q2">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q3">3. Was the content relevant to your academic or professional needs?</label>
+                    <textarea
+                        name="q3"
+                        id="q3"
+                        required
+                        maxlength="500"
+                        placeholder="Explain how the content matched your expectations"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q3">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q4">4. How effective were the examples, case studies, or demonstrations?</label>
+                    <textarea
+                        name="q4"
+                        id="q4"
+                        required
+                        maxlength="500"
+                        placeholder="Mention what helped you understand the concepts better"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q4">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q5">5. Did the seminar encourage interaction (questions, discussion, participation)?</label>
+                    <textarea
+                        name="q5"
+                        id="q5"
+                        required
+                        maxlength="500"
+                        placeholder="Share your experience with interaction and participation"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q5">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q6">6. How satisfied are you with the time management and session length?</label>
+                    <textarea
+                        name="q6"
+                        id="q6"
+                        required
+                        maxlength="500"
+                        placeholder="Comment on pace, breaks, and overall duration"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q6">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q7">7. What was the most valuable takeaway from this seminar for you?</label>
+                    <textarea
+                        name="q7"
+                        id="q7"
+                        required
+                        maxlength="500"
+                        placeholder="Describe the key insight or learning you gained"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q7">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-question">
+                    <label for="q8">8. What suggestions do you have to improve future seminars?</label>
+                    <textarea
+                        name="q8"
+                        id="q8"
+                        required
+                        maxlength="500"
+                        placeholder="Share any recommendations or improvements"
+                        rows="4"
+                    ></textarea>
+                    <div class="char-count"><span id="count-q8">0</span> / 500</div>
+                </div>
+
+                <div class="feedback-submit">
+                    <button type="submit" class="btn" id="submitBtn">
+                        <span class="btn-text">Submit Feedback</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const form = document.getElementById('feedbackForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const questions = form ? form.querySelectorAll('.feedback-question') : [];
+            const total = questions.length;
+
+            function updateProgress() {
+                let answered = 0;
+                questions.forEach(function (q) {
+                    const ta = q.querySelector('textarea');
+                    if (ta && ta.value.trim().length > 0) answered++;
+                });
+                const pct = total ? (answered / total) * 100 : 0;
+                if (progressFill) progressFill.style.width = pct + '%';
+                if (progressText) progressText.textContent = answered + ' / ' + total + ' answered';
+            }
+
+            function updateCharCount(el) {
+                const id = el.id; // e.g. q1
+                const counter = document.getElementById('count-' + id); // count-q1
+                if (counter) counter.textContent = el.value.length;
+            }
+
+            questions.forEach(function (q) {
+                const ta = q.querySelector('textarea');
+                if (!ta) return;
+                ta.addEventListener('input', function () {
+                    updateCharCount(ta);
+                    updateProgress();
+                });
+                ta.addEventListener('invalid', function () { ta.classList.add('invalid'); });
+                ta.addEventListener('input', function () { ta.classList.remove('invalid'); });
+            });
+
+            if (form) {
+                form.addEventListener('submit', function () {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('loading');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

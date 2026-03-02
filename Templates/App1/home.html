@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seminar Feedback System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0f1419;
+            --color-surface: #1a2332;
+            --color-surface-hover: #232f42;
+            --color-border: rgba(255, 255, 255, 0.08);
+            --color-text: #f0f4f8;
+            --color-text-muted: #8b9eb5;
+            --color-accent: #3b82f6;
+            --color-accent-hover: #2563eb;
+            --color-success: #22c55e;
+            --color-error: #ef4444;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-text);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-badge {
+            display: inline-block;
+            background: var(--color-accent);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .card-subtitle {
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 540px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .field input::placeholder {
+            color: var(--color-text-muted);
+            opacity: 0.7;
+        }
+
+        .field input.invalid {
+            border-color: var(--color-error);
+        }
+
+        .field-hint {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--color-accent-hover);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary.loading .btn-text {
+            visibility: hidden;
+        }
+
+        .btn-primary.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .btn-primary {
+            position: relative;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .quick-select {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .quick-select-label {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-select-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quick-chip {
+            padding: 0.5rem 1rem;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-chip:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text);
+            border-color: var(--color-accent);
+        }
+
+        .quick-chip.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .form-footer a {
+            font-size: 0.9rem;
+            color: var(--color-accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .form-footer a:hover {
+            color: #60a5fa;
+        }
+
+        .result-message {
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-sm);
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .result-message.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .result-message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">Seminar Feedback<span class="logo-badge">Portal</span></a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card fade-in">
+            <h2 class="card-title">Select Seminar</h2>
+            <p class="card-subtitle">Choose a seminar by date and time, or pick from upcoming sessions.</p>
+
+            <div class="quick-select" id="quickSelect">
+                <p class="quick-select-label">Quick select — Upcoming seminars</p>
+                <div class="quick-select-list" id="quickSelectList">
+                    <!-- Populated by JS or server -->
+                    <button type="button" class="quick-chip" data-date="" data-time="">No seminars loaded</button>
+                </div>
+            </div>
+
+            <form action="" method="GET" id="seminarForm">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" name="date" required aria-describedby="date-hint">
+                        <span class="field-hint" id="date-hint">Select the seminar date</span>
+                    </div>
+                    <div class="field">
+                        <label for="time">Time</label>
+                        <input type="time" id="time" name="time" required aria-describedby="time-hint">
+                        <span class="field-hint" id="time-hint">Select the seminar start time</span>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <span class="btn-text">Find Seminar</span>
+                    </button>
+                    <a href="#">View all seminars</a>
+                </div>
+            </form>
+
+            <div class="result-message" id="resultMessage" role="status"></div>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const form = document.getElementById('seminarForm');
+            const dateInput = document.getElementById('date');
+            const timeInput = document.getElementById('time');
+            const submitBtn = document.getElementById('submitBtn');
+            const resultMessage = document.getElementById('resultMessage');
+            const quickSelectList = document.getElementById('quickSelectList');
+
+            // Example upcoming seminars (replace with real data from API/server)
+            const upcomingSeminars = [
+                { date: getDateStr(0), time: '09:00', label: 'Today, 9:00 AM' },
+                { date: getDateStr(0), time: '14:00', label: 'Today, 2:00 PM' },
+                { date: getDateStr(1), time: '10:00', label: 'Tomorrow, 10:00 AM' },
+                { date: getDateStr(2), time: '15:30', label: getDateStr(2) + ', 3:30 PM' }
+            ];
+
+            function getDateStr(offset) {
+                const d = new Date();
+                d.setDate(d.getDate() + offset);
+                return d.toISOString().slice(0, 10);
+            }
+
+            function renderQuickSelect() {
+                quickSelectList.innerHTML = upcomingSeminars
+                    .map(function (s) {
+                        return '<button type="button" class="quick-chip" data-date="' + s.date + '" data-time="' + s.time + '">' + s.label + '</button>';
+                    })
+                    .join('');
+            }
+
+            function setChipListeners() {
+                quickSelectList.querySelectorAll('.quick-chip').forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        const date = chip.dataset.date;
+                        const time = chip.dataset.time;
+                        if (!date || !time) return;
+                        quickSelectList.querySelectorAll('.quick-chip').forEach(function (c) { c.classList.remove('active'); });
+                        chip.classList.add('active');
+                        dateInput.value = date;
+                        timeInput.value = time;
+                        dateInput.classList.remove('invalid');
+                        timeInput.classList.remove('invalid');
+                    });
+                });
+            }
+
+            function showLoading(loading) {
+                submitBtn.disabled = loading;
+                submitBtn.classList.toggle('loading', loading);
+            }
+
+            function showResult(type, text) {
+                resultMessage.className = 'result-message ' + type + ' fade-in';
+                resultMessage.textContent = text;
+                resultMessage.setAttribute('role', 'alert');
+            }
+
+            function clearResult() {
+                resultMessage.className = 'result-message';
+                resultMessage.textContent = '';
+                resultMessage.removeAttribute('role');
+            }
+
+            form.addEventListener('submit', function (e) {
+                clearResult();
+                showLoading(true);
+
+                // Simulate async lookup (replace with actual GET/navigation)
+                setTimeout(function () {
+                    showLoading(false);
+                    // In real app, you would navigate or fetch here
+                    // window.location = form.action + '?date=' + encodeURIComponent(dateInput.value) + '&time=' + encodeURIComponent(timeInput.value);
+                    showResult('success', 'Seminar found. Redirecting...');
+                }, 800);
+
+                e.preventDefault();
+            });
+
+            dateInput.addEventListener('invalid', function () {
+                dateInput.classList.add('invalid');
+            });
+            dateInput.addEventListener('input', function () {
+                dateInput.classList.remove('invalid');
+                quickSelectList.querySelectorAll('.quick-chip').forEach(function (c) { c.classList.remove('active'); });
+            });
+            timeInput.addEventListener('invalid', function () {
+                timeInput.classList.add('invalid');
+            });
+            timeInput.addEventListener('input', function () {
+                timeInput.classList.remove('invalid');
+            });
+
+            renderQuickSelect();
+            setChipListeners();
+        })();
+    </script>
+</body>
+</html>
