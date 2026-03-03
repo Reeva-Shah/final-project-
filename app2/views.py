@@ -41,15 +41,15 @@ def seminar(req):
 
 
 def dashboard(req):
-    admin_id = req.session.get("a_id")
-
-    if not admin_id:
-        return redirect("login")
-
-    try:
-        Admin.objects.get(id=admin_id, is_active=True)
-    except Admin.DoesNotExist:
-        return redirect("login")
+    # admin_id = req.session.get("a_id")
+    #
+    # if not admin_id:
+    #     return redirect("login")
+    #
+    # try:
+    #     Admin.objects.get(id=admin_id, is_active=True)
+    # except Admin.DoesNotExist:
+    #     return redirect("login")
     semi = Seminar.objects.all()
     total_seminar = Seminar.objects.count()
     seminar_data = []
