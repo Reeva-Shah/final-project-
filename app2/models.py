@@ -1,12 +1,14 @@
 from django.db import models
 
 class Admin(models.Model):
-    username = models.CharField(max_length=100, unique=True)
+    email = models.EmailField(unique=True)
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
+    role = models.CharField(max_length=50, default="Admin")
+
 
     def __str__(self):
-        return self.username
+        return self.email
 
 class Seminar(models.Model):
     topic = models.CharField(max_length=200)

@@ -237,8 +237,10 @@
                 Secure access to the <span>Seminar Feedback</span> admin panel.
             </p>
         </header>
-
-        <form method="POST" action="login/" class="auth-form" id="loginForm">
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+        <form method="POST" action="" class="auth-form" id="loginForm">
             {% csrf_token %}
 
             {% if error %}
@@ -251,10 +253,10 @@
                 <label for="id_username">Username</label>
                 <div class="field-input">
                     <input
-                        type="text"
+                        type="email"
                         id="id_username"
-                        name="username"
-                        placeholder="Enter your admin username"
+                        name="email"
+                        placeholder="Enter your admin email"
                         autocomplete="username"
                         required
                     >
