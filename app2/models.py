@@ -1,11 +1,13 @@
 from django.db import models
+from django.utils import timezone
 
 class Admin(models.Model):
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=255)
     is_active = models.BooleanField(default=True)
     role = models.CharField(max_length=50, default="Admin")
-
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.email

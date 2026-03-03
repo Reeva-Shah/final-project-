@@ -5,19 +5,14 @@
     <title>Create Seminar · Admin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Existing stylesheet -->
-
-    <!-- Modern font (optional) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet"
-    >
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --bg: #0f1419;
+            --sidebar: #0b1117;
             --surface: #111827;
             --surface-alt: #1f2933;
             --border: rgba(148, 163, 184, 0.25);
@@ -31,6 +26,21 @@
             --radius-sm: 10px;
             --shadow: 0 22px 46px rgba(15, 23, 42, 0.8);
         }
+        /* Make the form card take full width */
+        .layout {
+          display: block; /* remove grid */
+       }
+
+       .card {
+        width: 100%;
+           }
+
+/* Optional: make page-shell take full width for larger screens */
+.page-shell {
+    max-width: 100%;
+    margin: 2rem auto;
+    padding: 0 2rem;
+}
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -38,7 +48,44 @@
             font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             background: radial-gradient(circle at top, #1f2933 0, #020617 70%);
             color: var(--text);
+            display: flex;
             min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--sidebar);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 0.7rem 1rem;
+            margin-bottom: 0.6rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: rgba(59,130,246,0.15);
+            color: var(--text);
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            padding: 2rem;
         }
 
         .navbar {
@@ -54,11 +101,7 @@
             z-index: 10;
         }
 
-        .navbar h2 {
-            font-size: 1.25rem;
-            letter-spacing: -0.03em;
-        }
-
+        .navbar h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
         .navbar a {
             color: var(--muted);
             text-decoration: none;
@@ -68,46 +111,19 @@
             border: 1px solid rgba(148, 163, 184, 0.4);
             transition: background 0.18s, border-color 0.18s, color 0.18s;
         }
-
         .navbar a:hover {
             background: rgba(148, 163, 184, 0.1);
             border-color: rgba(148, 163, 184, 0.7);
             color: #e5e7eb;
         }
 
-        .page-shell {
-            max-width: 1100px;
-            margin: 2rem auto 3rem;
-            padding: 0 1.5rem;
-        }
+        .page-shell { max-width: 1100px; margin: 2rem auto 3rem; padding: 0 1.5rem; }
+        .page-header { margin-bottom: 1.5rem; }
+        .page-header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
+        .page-header p { font-size: 0.9rem; color: var(--muted); }
 
-        .page-header {
-            margin-bottom: 1.5rem;
-        }
-
-        .page-header h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            margin-bottom: 0.25rem;
-        }
-
-        .page-header p {
-            font-size: 0.9rem;
-            color: var(--muted);
-        }
-
-        .layout {
-            display: grid;
-            grid-template-columns: 1.6fr 1.2fr;
-            gap: 1.5rem;
-        }
-
-        @media (max-width: 800px) {
-            .layout {
-                grid-template-columns: 1fr;
-            }
-        }
+        .layout { display: grid; grid-template-columns: 1.6fr 1.2fr; gap: 1.5rem; }
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
 
         .card {
             background: radial-gradient(circle at top left, #1f2933, #020617);
@@ -115,612 +131,205 @@
             padding: 1.8rem 1.6rem;
             border: 1px solid rgba(15, 23, 42, 0.9);
             box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
         }
 
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-            letter-spacing: -0.02em;
-        }
+        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.8rem; letter-spacing: -0.02em; }
+        .card-subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.4rem; }
 
-        .card-subtitle {
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-bottom: 1.4rem;
-        }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.1rem; }
+        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1rem 1.1rem;
-        }
+        .field { display: flex; flex-direction: column; gap: 0.35rem; }
+        .field label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+        .field input { width: 100%; padding: 0.8rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(15,23,42,0.9); color: var(--text); font-size: 0.95rem; outline: none; }
+        .field input::placeholder { color: rgba(148, 163, 184, 0.7); }
+        .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,0.4); background: rgba(15,23,42,1); }
 
-        @media (max-width: 640px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+        .submit-row { margin-top: 1.4rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .submit-btn, .secondary-btn { border-radius: 999px; padding: 0.8rem 1.4rem; border: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: background 0.16s, transform 0.1s, box-shadow 0.16s, opacity 0.1s; }
+        .submit-btn { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4); }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 40px rgba(37,99,235,0.45); }
+        .submit-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 12px 26px rgba(37,99,235,0.35); }
+        .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; box-shadow: none; }
+        .secondary-btn { background: rgba(15,23,42,0.9); color: var(--muted); border: 1px solid var(--border); }
+        .secondary-btn:hover { background: rgba(30,64,175,0.12); color: var(--text); }
 
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.35rem;
-        }
+        /* Preview styles */
+        .preview-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.7rem; }
+        .preview-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .preview-line { font-size: 0.86rem; margin-bottom: 0.2rem; }
+        .preview-line span { color: var(--muted); }
 
-        .field label {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--muted);
-        }
+        /* ===== FULL WIDTH SEMINAR FORM OVERRIDE ===== */
 
-        .field input,
-        .field textarea {
-            width: 100%;
-            padding: 0.8rem 0.85rem;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.9);
-            color: var(--text);
-            font-size: 0.95rem;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
-        }
+.page-shell {
+    max-width: 100% !important;
+    margin: 2rem 0 3rem 0 !important;
+    padding: 0 2rem !important;
+}
 
-        .field input::placeholder,
-        .field textarea::placeholder {
-            color: rgba(148, 163, 184, 0.7);
-        }
+.layout {
+    display: grid !important;
+    grid-template-columns: 1fr !important; /* single full width column */
+    gap: 0 !important;
+}
 
-        .field input:focus,
-        .field textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
-            background: rgba(15, 23, 42, 1);
-        }
+.card {
+    width: 100% !important;
+}
 
-        .field input[type="number"]::-webkit-outer-spin-button,
-        .field input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .field input[type="number"] {
-            -moz-appearance: textfield;
-        }
-
-        .section-divider {
-            margin: 1.6rem 0 1.2rem;
-            border-top: 1px solid rgba(30, 41, 59, 0.9);
-        }
-
-        .questions-header {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            margin-bottom: 0.8rem;
-        }
-
-        .questions-header h3 {
-            font-size: 1rem;
-            letter-spacing: -0.02em;
-        }
-
-        .questions-header span {
-            font-size: 0.8rem;
-            color: var(--muted);
-        }
-
-        .question-field {
-            margin-bottom: 0.9rem;
-        }
-
-        .question-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--muted);
-            margin-top: 0.25rem;
-        }
-
-        .question-meta .required {
-            color: rgba(248, 250, 252, 0.85);
-            font-weight: 500;
-        }
-
-        .question-meta .optional {
-            color: var(--muted);
-        }
-
-        .char-count {
-            font-variant-numeric: tabular-nums;
-        }
-
-        .submit-row {
-            margin-top: 1.4rem;
-            display: flex;
-            gap: 0.8rem;
-            flex-wrap: wrap;
-        }
-
-        .submit-btn,
-        .secondary-btn {
-            border-radius: 999px;
-            padding: 0.8rem 1.4rem;
-            border: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: background 0.16s, transform 0.1s, box-shadow 0.16s, opacity 0.1s;
-        }
-
-        .submit-btn {
-            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-            color: #fff;
-            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4);
-        }
-
-        .submit-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 18px 40px rgba(37, 99, 235, 0.45);
-        }
-
-        .submit-btn:active:not(:disabled) {
-            transform: translateY(0);
-            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.35);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .secondary-btn {
-            background: rgba(15, 23, 42, 0.9);
-            color: var(--muted);
-            border: 1px solid var(--border);
-        }
-
-        .secondary-btn:hover {
-            background: rgba(30, 64, 175, 0.12);
-            color: var(--text);
-        }
-
-        /* Preview card */
-        .preview-meta {
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-bottom: 0.7rem;
-        }
-
-        .preview-title {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 0.35rem;
-        }
-
-        .preview-line {
-            font-size: 0.86rem;
-            margin-bottom: 0.2rem;
-        }
-
-        .preview-line span {
-            color: var(--muted);
-        }
-
-        .preview-chip-row {
-            margin-top: 0.7rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-        }
-
-        .preview-chip {
-            font-size: 0.75rem;
-            padding: 0.2rem 0.5rem;
-            border-radius: 999px;
-            background: var(--accent-soft);
-            color: var(--accent-strong);
-        }
-
-        .preview-questions {
-            margin-top: 1rem;
-        }
-
-        .preview-questions h4 {
-            font-size: 0.9rem;
-            margin-bottom: 0.3rem;
-        }
-
-        .preview-questions ul {
-            list-style: none;
-            font-size: 0.8rem;
-            color: var(--muted);
-        }
-
-        .preview-questions li {
-            margin-bottom: 0.2rem;
-        }
     </style>
 </head>
 <body>
 
-<div class="navbar">
-    <h2>Create New Seminar</h2>
-    <a href="/dashboard/">Back to Dashboard</a>
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>Admin Panel</h2>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/seminar/">Create Seminar</a>
+    <a href="/feedback-list/">User Feedback</a>
+    <a href="/add-admin/">Admin</a>
+    <a href="/login/">Logout</a>
 </div>
 
-<div class="page-shell">
-    <div class="page-header">
-        <h1>Seminar setup</h1>
-        <p>Configure seminar details and define feedback questions before publishing.</p>
+<!-- Main content -->
+<div class="main">
+
+    <div class="navbar">
+        <h2>Create New Seminar</h2>
     </div>
 
-    <div class="layout">
-        <!-- Left: form -->
-        <div class="card">
-            <h2 class="card-title">Seminar details</h2>
-            <p class="card-subtitle">Basic information about the seminar and capacity.</p>
+    <div class="page-shell">
+        <div class="page-header">
 
-            <form method="POST" id="createSeminarForm">
-                {% csrf_token %}
-
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="topic" >Seminar Topic</label>
-                        <input
-                            type="text"
-                            id="topic"
-                            name="topic"
-                            placeholder="e.g. Introduction to Artificial Intelligence"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="faculty">Faculty Name</label>
-                        <input
-                            type="text"
-                            id="faculty"
-                            name="faculty"
-                            placeholder="e.g. Dr. Mehta"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="date">Date</label>
-                        <input
-                            type="date"
-                            id="date"
-                            name="date"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="time">Time</label>
-                        <input
-                            type="time"
-                            id="time"
-                            name="time"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="total_students">Total Students Allowed</label>
-                        <input
-                            type="number"
-                            id="total_students"
-                            name="total_students"
-                            placeholder="Enter total seats"
-                            min="1"
-                            required
-                        >
-                    </div>
-                </div>
-
-                <div class="section-divider"></div>
-
-                <div class="questions-header">
-                    <h3>Feedback questions</h3>
-                    <span id="questionCountLabel">0 of 8 questions filled</span>
-                </div>
-
-                <!-- Questions 1–3 required -->
-                <div class="field question-field">
-                    <label for="question1">Question 1</label>
-                    <textarea
-                        id="question1"
-                        name="question"
-                        placeholder="Enter Question 1 (required)"
-                        maxlength="200"
-                        required
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="required">Required</span>
-                        <span class="char-count" id="count-question1">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question2">Question 2</label>
-                    <textarea
-                        id="question2"
-                        name="question"
-                        placeholder="Enter Question 2 (required)"
-                        maxlength="200"
-                        required
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="required">Required</span>
-                        <span class="char-count" id="count-question2">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question3">Question 3</label>
-                    <textarea
-                        id="question3"
-                        name="question"
-                        placeholder="Enter Question 3 (required)"
-                        maxlength="200"
-                        required
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="required">Required</span>
-                        <span class="char-count" id="count-question3">0 / 200</span>
-                    </div>
-                </div>
-
-                <!-- Questions 4–8 optional -->
-                <div class="field question-field">
-                    <label for="question4">Question 4</label>
-                    <textarea
-                        id="question4"
-                        name="question"
-                        placeholder="Enter Question 4 (optional)"
-                        maxlength="200"
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="optional">Optional</span>
-                        <span class="char-count" id="count-question4">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question5">Question 5</label>
-                    <textarea
-                        id="question5"
-                        name="question"
-                        placeholder="Enter Question 5 (optional)"
-                        maxlength="200"
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="optional">Optional</span>
-                        <span class="char-count" id="count-question5">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question6">Question 6</label>
-                    <textarea
-                        id="question6"
-                        name="question"
-                        placeholder="Enter Question 6 (optional)"
-                        maxlength="200"
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="optional">Optional</span>
-                        <span class="char-count" id="count-question6">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question7">Question 7</label>
-                    <textarea
-                        id="question7"
-                        name="question"
-                        placeholder="Enter Question 7 (optional)"
-                        maxlength="200"
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="optional">Optional</span>
-                        <span class="char-count" id="count-question7">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="field question-field">
-                    <label for="question8">Question 8</label>
-                    <textarea
-                        id="question8"
-                        name="question"
-                        placeholder="Enter Question 8 (optional)"
-                        maxlength="200"
-                    ></textarea>
-                    <div class="question-meta">
-                        <span class="optional">Optional</span>
-                        <span class="char-count" id="count-question8">0 / 200</span>
-                    </div>
-                </div>
-
-                <div class="submit-row">
-                    <button type="submit" class="submit-btn" id="submitBtn">
-                        Create Seminar
-                    </button>
-                    <button type="button" class="secondary-btn" id="resetBtn">
-                        Reset form
-                    </button>
-                </div>
-            </form>
         </div>
 
-        <!-- Right: live preview -->
-        <div class="card">
-            <h2 class="card-title">Live preview</h2>
-            <p class="card-subtitle">Quick summary of how this seminar will appear.</p>
+        <div class="layout">
+            <!-- Left: form -->
+            <div class="card">
+                <h2 class="card-title">Seminar details</h2>
+                <p class="card-subtitle">Basic information about the seminar and capacity.</p>
+                  {% block content %}
+                <form method="POST" id="createSeminarForm">
+                    {% csrf_token %}
 
-            <div class="preview-meta">Seminar</div>
-            <div class="preview-title" id="previewTopic">Seminar topic will appear here</div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="topic">Seminar Topic</label>
+                            <input type="text" id="topic" name="topic" placeholder="e.g. Introduction to AI" required>
+                        </div>
 
-            <div class="preview-line">
-                <span>Faculty:</span> <strong id="previewFaculty">Not set</strong>
-            </div>
-            <div class="preview-line">
-                <span>Date:</span> <strong id="previewDate">Not set</strong>
-            </div>
-            <div class="preview-line">
-                <span>Time:</span> <strong id="previewTime">Not set</strong>
+                        <div class="field">
+                            <label for="faculty">Faculty Name</label>
+                            <input type="text" id="faculty" name="faculty" placeholder="e.g. Dr. Mehta" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="led_by">Led By</label>
+                            <input type="text" id="led_by" name="led_by" placeholder="e.g. John Doe" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="time">Time</label>
+                            <input type="time" id="time" name="time" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="total_students">Total Students Allowed</label>
+                            <input type="number" id="total_students" name="total_students" placeholder="Enter total seats" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="submit-row">
+                        <button type="submit" class="submit-btn" id="submitBtn">Create Seminar</button>
+                        <button type="button" class="secondary-btn" id="resetBtn">Reset form</button>
+                    </div>
+                </form>
+                {% endblock %}
             </div>
 
-            <div class="preview-chip-row">
-                <span class="preview-chip" id="previewCapacity">Capacity: –</span>
-            </div>
-
-            <div class="preview-questions">
-                <h4>Feedback questions</h4>
-                <ul id="previewQuestions">
-                    <li>No questions configured yet.</li>
-                </ul>
-            </div>
-        </div>
+            <!-- Right: live preview -->
+              </div>
     </div>
 </div>
 
+{% block extra_script %}
 <script>
-    (function () {
-        const form = document.getElementById('createSeminarForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const resetBtn = document.getElementById('resetBtn');
+(function() {
+    const form = document.getElementById('createSeminarForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
 
-        const topicInput = document.getElementById('topic');
-        const facultyInput = document.getElementById('faculty');
-        const dateInput = document.getElementById('date');
-        const timeInput = document.getElementById('time');
-        const totalInput = document.getElementById('total_students');
+    const topicInput = document.getElementById('topic');
+    const facultyInput = document.getElementById('faculty');
+    const ledByInput = document.getElementById('led_by');
+    const dateInput = document.getElementById('date');
+    const timeInput = document.getElementById('time');
+    const totalInput = document.getElementById('total_students');
 
-        const previewTopic = document.getElementById('previewTopic');
-        const previewFaculty = document.getElementById('previewFaculty');
-        const previewDate = document.getElementById('previewDate');
-        const previewTime = document.getElementById('previewTime');
-        const previewCapacity = document.getElementById('previewCapacity');
-        const previewQuestions = document.getElementById('previewQuestions');
-        const questionCountLabel = document.getElementById('questionCountLabel');
+    const previewTopic = document.getElementById('previewTopic');
+    const previewFaculty = document.getElementById('previewFaculty');
+    const previewLedBy = document.getElementById('previewLedBy');
+    const previewDate = document.getElementById('previewDate');
+    const previewTime = document.getElementById('previewTime');
+    const previewCapacity = document.getElementById('previewCapacity');
 
-        const questionIds = [
-            'question1',
-            'question2',
-            'question3',
-            'question4',
-            'question5',
-            'question6',
-            'question7',
-            'question8'
-        ];
+    function formatDate(dateStr) {
+        if (!dateStr) return 'Not set';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
 
-        function formatDate(dateStr) {
-            if (!dateStr) return 'Not set';
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return dateStr;
-            return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-        }
+    function formatTime(timeStr) {
+        if (!timeStr) return 'Not set';
+        const parts = timeStr.split(':');
+        if (parts.length < 2) return timeStr;
+        const d = new Date();
+        d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10));
+        return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
 
-        function formatTime(timeStr) {
-            if (!timeStr) return 'Not set';
-            const parts = timeStr.split(':');
-            if (parts.length < 2) return timeStr;
-            const d = new Date();
-            d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10));
-            return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-        }
+    function updatePreview() {
+        previewTopic.textContent = topicInput.value || 'Seminar topic will appear here';
+        previewFaculty.textContent = facultyInput.value || 'Not set';
+        previewLedBy.textContent = ledByInput.value || 'Not set';
+        previewDate.textContent = formatDate(dateInput.value);
+        previewTime.textContent = formatTime(timeInput.value);
+        const capacity = parseInt(totalInput.value || '0', 10);
+        previewCapacity.textContent = capacity > 0 ? capacity + ' students' : '–';
+    }
 
-        function updatePreview() {
-            previewTopic.textContent = topicInput.value || 'Seminar topic will appear here';
-            previewFaculty.textContent = facultyInput.value || 'Not set';
-            previewDate.textContent = formatDate(dateInput.value);
-            previewTime.textContent = formatTime(timeInput.value);
+    if (topicInput) topicInput.addEventListener('input', updatePreview);
+    if (facultyInput) facultyInput.addEventListener('input', updatePreview);
+    if (ledByInput) ledByInput.addEventListener('input', updatePreview);
+    if (dateInput) dateInput.addEventListener('input', updatePreview);
+    if (timeInput) timeInput.addEventListener('input', updatePreview);
+    if (totalInput) totalInput.addEventListener('input', updatePreview);
 
-            const capacity = parseInt(totalInput.value || '0', 10);
-            previewCapacity.textContent = capacity > 0 ? 'Capacity: ' + capacity + ' students' : 'Capacity: –';
+    if (resetBtn && form) {
+        resetBtn.addEventListener('click', function () {
+            form.reset();
+            updatePreview();
+        });
+    }
 
-            const list = [];
-            questionIds.forEach(function (id, idx) {
-                const el = document.getElementById(id);
-                if (el && el.value.trim().length > 0) {
-                    list.push((idx + 1) + '. ' + el.value.trim());
-                }
-            });
+    if (form && submitBtn) {
+        form.addEventListener('submit', function () {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+        });
+    }
 
-            previewQuestions.innerHTML = '';
-            if (!list.length) {
-                const li = document.createElement('li');
-                li.textContent = 'No questions configured yet.';
-                previewQuestions.appendChild(li);
-            } else {
-                list.forEach(function (txt) {
-                    const li = document.createElement('li');
-                    li.textContent = txt;
-                    previewQuestions.appendChild(li);
-                });
-            }
-
-            const filled = questionIds.filter(function (id) {
-                const el = document.getElementById(id);
-                return el && el.value.trim().length > 0;
-            }).length;
-            questionCountLabel.textContent = filled + ' of ' + questionIds.length + ' questions filled';
-        }
-
-        function attachCharCounters() {
-            questionIds.forEach(function (id) {
-                const textarea = document.getElementById(id);
-                const counter = document.getElementById('count-' + id);
-                if (!textarea || !counter) return;
-
-                function updateCount() {
-                    counter.textContent = textarea.value.length + ' / ' + textarea.maxLength;
-                }
-
-                textarea.addEventListener('input', function () {
-                    updateCount();
-                    updatePreview();
-                });
-
-                updateCount();
-            });
-        }
-
-        if (topicInput) topicInput.addEventListener('input', updatePreview);
-        if (facultyInput) facultyInput.addEventListener('input', updatePreview);
-        if (dateInput) dateInput.addEventListener('input', updatePreview);
-        if (timeInput) timeInput.addEventListener('input', updatePreview);
-        if (totalInput) totalInput.addEventListener('input', updatePreview);
-
-        if (resetBtn && form) {
-            resetBtn.addEventListener('click', function () {
-                form.reset();
-                attachCharCounters(); // reset counts
-                updatePreview();
-            });
-        }
-
-        if (form && submitBtn) {
-            form.addEventListener('submit', function () {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Creating...';
-            });
-        }
-
-        attachCharCounters();
-        updatePreview();
-    })();
+    updatePreview();
+})();
 </script>
-
+{% endblock %}
 </body>
 </html>

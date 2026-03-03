@@ -83,6 +83,12 @@ body{
     box-shadow:var(--shadow);
     margin-bottom:1.5rem;
 }
+    .cards-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    justify-items: start; /* ensures cards align left */
+}
 </style>
 </head>
 
@@ -94,8 +100,8 @@ body{
     <a href="/dashboard/">Dashboard</a>
     <a href="/seminar/">Create Seminar</a>
     <a href="/feedback-list/">User Feedback</a>
-    <a href="/add-admin/">Add Admin</a>
-    <a href="/login/">Logout</a>
+    <a href="/admin-list/">Admin</a>
+    <a href="/logout/">Logout</a>
 </div>
 
 <div class="main">
@@ -104,16 +110,20 @@ body{
         <p>Total Seminars: {{ total_seminar }}</p>
     </div>
 
+    <!-- Wrap cards in a grid -->
+<div class="cards-wrapper">
     {% for data in seminar_data %}
     <div class="card">
-        <h3>{{ data.seminar.topic }}</h3>
-        <p>Faculty: {{ data.seminar.faculty }}</p>
-        <p>Date: {{ data.seminar.date }}</p>
-        <p>Time: {{ data.seminar.time }}</p>
-        <p>Submitted: {{ data.submitted }}/{{ data.total_students }}</p>
+        <h3>{{ data.seminar.topic }}</h3><br>
+        <p><strong>Faculty:</strong> {{ data.seminar.faculty }}</p>
+        <p><strong>Led By:</strong> {{ data.seminar.led_by }}</p>
+        <p><strong>Date:</strong> {{ data.seminar.date }}</p>
+        <p><strong>Time:</strong> {{ data.seminar.time }}</p>
+        <p><strong>Total Students Allowed:</strong> {{ data.seminar.total_students }}</p>
+        <p><strong>Submitted:</strong> {{ data.submitted }}/{{ data.seminar.total_students }}</p>
     </div>
     {% endfor %}
-</div>
+</div></div>
 
 </body>
 </html>

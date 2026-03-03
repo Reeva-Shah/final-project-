@@ -1,10 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+<div
+    style="
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f3f4f6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    "
+>
+    <div
+        style="
+            background: #ffffff;
+            padding: 1.8rem 1.6rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            width: 100%;
+            max-width: 420px;
+        "
+    >
+        <h2
+            style="
+                margin-bottom: 1rem;
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: #111827;
+            "
+        >
+            Add Admin
+        </h2>
 
-</body>
-</html>
+        <form method="POST" >
+            {% csrf_token %}
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                    <label
+                        for="email"
+                        style="font-size: 0.9rem; font-weight: 500; color: #374151;"
+                    >
+                        Email
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="admin@example.com"
+                        style="
+                            padding: 0.6rem 0.7rem;
+                            border-radius: 0.4rem;
+                            border: 1px solid #d1d5db;
+                            font-size: 0.9rem;
+                        "
+                    >
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                    <label
+                        for="password"
+                        style="font-size: 0.9rem; font-weight: 500; color: #374151;"
+                    >
+                        Password
+                    </label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        placeholder="Enter a secure password"
+                        style="
+                            padding: 0.6rem 0.7rem;
+                            border-radius: 0.4rem;
+                            border: 1px solid #d1d5db;
+                            font-size: 0.9rem;
+                        "
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    style="
+                        margin-top: 0.6rem;
+                        padding: 0.6rem 1rem;
+                        border-radius: 999px;
+                        border: none;
+                        background: #2563eb;
+                        color: #ffffff;
+                        font-size: 0.9rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                    "
+                >
+                    Add Admin
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
