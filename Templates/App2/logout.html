@@ -61,10 +61,11 @@ body {
 }
 
 .auth-subtitle span {
-    color: var(--accent);
-    font-weight: 500;
+    color: var(--error);
+    font-weight: 600;
 }
 
+/* Buttons */
 .button-group {
     display: flex;
     gap: 0.8rem;
@@ -73,14 +74,15 @@ body {
 
 .button-group button,
 .button-group a {
-    flex: 1;
-    padding: 0.9rem 1.1rem;
+    flex: 1;               /* equal width */
+    padding: 0.8rem 1rem;
     border-radius: 999px;
     font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
     border: none;
     cursor: pointer;
+    text-align: center;
     transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
 }
 
@@ -113,6 +115,11 @@ body {
     font-size: 0.78rem;
     color: rgba(148,163,184,0.8);
 }
+
+/* Responsive */
+@media (max-width: 480px) {
+    .button-group { flex-direction: column; }
+}
 </style>
 </head>
 <body>
@@ -123,10 +130,11 @@ body {
             Are you sure you want to log out as <span>{{ current_admin_email }}</span>?
         </p>
 
-        <form method="POST" action="/logout/" class="button-group">
+        <!-- Buttons -->
+        <form method="POST" action="{% url 'logout' %}" class="button-group">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Logout</button>
-            <a href="/dashboard/" class="cancel-btn">Cancel</a>
+            <a href="{% url 'dashboard' %}" class="cancel-btn">Cancel</a>
         </form>
 
         <div class="auth-footer">

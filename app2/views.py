@@ -125,40 +125,52 @@ def add_admin(request):
 
 
 def edit_admin(request, admin_id):
-    current_admin_id = request.session.get("admin_id")
-    if not current_admin_id:
-        return redirect("login")
-
-    try:
-        admin = Admin.objects.get(id=admin_id)
-    except Admin.DoesNotExist:
-        return redirect("admin-list")
+    admin = Admin.objects.get(id=admin_id)
 
     if request.method == "POST":
-        email = request.POST.get("email")
-        password = request.POST.get("password")
 
-        admin.email = email
-        if password.strip():
-            admin.password = make_password(password)
+        admin.email = request.POST.get("email")
+
+        new_password = request.POST.get("password")
+
+        if new_password and new_password.strip() != "":
+            admin.password = make_password(new_password)
         admin.save()
-        return redirect("admin-list")
+        return redirect("admin-list")  # change to your URL name if different
 
-    return render(request, "APP2/edit_admin.html", {"admin": admin})
-
+    return render(request, "edit_admin.html", {
+        "admin": admin
+    })
 def delete_admin(request, admin_id):
+    if request.method == "POST":
+        current_admin_id = request.session.get("admin_id")
+        if not current_admin_id:
+            return redirect("login")
+        try:
+            admin = Admin.objects.get(id=admin_id)
+            if admin.id == current_admin_id:
+                return redirect("admin-list")
+            admin.delete()
+        except Admin.DoesNotExist:
+            pass
+    return redirect("admin-list")
+
+
+def deactivate_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
     if not current_admin_id:
         return redirect("login")
 
     try:
         admin = Admin.objects.get(id=admin_id)
-        admin.is_active = False
-        admin.save()
+        if admin.id != current_admin_id:
+            admin.is_active = False
+            admin.save()
     except Admin.DoesNotExist:
         pass
 
     return redirect("admin-list")
+
 def activate_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
     if not current_admin_id:
@@ -173,20 +185,36 @@ def activate_admin(request, admin_id):
 
     return redirect("admin-list")
 
+def view_admin(request, admin_id):
+    current_admin_id = request.session.get("admin_id")
+    if not current_admin_id:
+        return redirect("login")
+    try:
+        admin = Admin.objects.get(id=admin_id)
+    except Admin.DoesNotExist:
+        return redirect("admin-list")
+    # seminars = Seminar.objects.filter(created_by=admin)
+    return render(request, "APP2/view_admin.html", {
+        "admin": admin,
+        # "seminars": seminars
+    })
+
 
 def logout(request):
     admin_id = request.session.get("admin_id")
-    current_email = ""
-    if admin_id:
-        try:
-            admin = Admin.objects.get(id=admin_id)
-            current_email = admin.email
-        except Admin.DoesNotExist:
-            pass
+
+    if not admin_id:
+        return redirect("login")
+
+    try:
+        admin = Admin.objects.get(id=admin_id)
+        current_email = admin.email
+    except Admin.DoesNotExist:
+        current_email = ""
 
     if request.method == "POST":
-        l(request)
+        # Clear the session to log out
         request.session.flush()
-        return redirect("/login/")
+        return redirect("login")
 
     return render(request, "logout.html", {"current_admin_email": current_email})

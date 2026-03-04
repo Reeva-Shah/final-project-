@@ -28,6 +28,7 @@
         <table class="admin-table" id="adminTable">
             <thead>
                 <tr>
+                    <th>ID</th>
                     <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
@@ -35,52 +36,68 @@
                 </tr>
             </thead>
             <tbody>
-    {% for admin in admins %}
+            {% for admin in admins %}
+                <tr data-email="{{ admin.email|lower }}" data-role="{{ admin.role|lower }}">
+                    <!-- ID -->
+               <td>{{ forloop.counter }}</td>
+                    <!-- Email -->
+                    <td>{{ admin.email }}</td>
 
-    <tr data-email="{{ admin.email|lower }}" data-role="{{ admin.role|lower }}">
-        <!-- Email -->
-        <td>{{ admin.email }}</td>
+                    <!-- Role -->
+                    <td>
+                        <span class="badge badge-role">{{ admin.role }}</span>
+                    </td>
 
-        <!-- Role -->
-        <td>
-            <span class="badge badge-role">{{ admin.role }}</span>
-        </td>
-
-        <!-- Status (ONLY badge here) -->
-       <td>
+                    <!-- Status -->
+                    <!-- Status -->
+<td>
     {% if admin.is_active %}
         <span class="badge badge-active">Active</span>
+        <a href="{% url 'deactivate_admin' admin.id %}"
+   class="link-small link-danger">
+    Deactivate
+</a>
     {% else %}
         <span class="badge badge-inactive">Inactive</span>
+        <a href="{% url 'activate_admin' admin.id %}"
+           class="link-small"
+           style="margin-left: 0.5rem; color:#4ade80;">
+            Activate
+        </a>
     {% endif %}
 </td>
 
-        <!-- Actions -->
-        <td class="admin-actions">
-            <a href="{% url 'edit_admin' admin.id %}" class="link-small">Edit</a>
-            <span class="divider">·</span>
+                    <!-- Actions: always Edit + Delete -->
+                 <td class="admin-actions">
+                <a href="{% url 'edit_admin' admin.id %}" class="link-small">Edit</a>
+                  <span class="divider">·</span>
+<form action="{% url 'delete_admin' admin.id %}"
+      method="POST"
+      style="display:inline;">
+    {% csrf_token %}
+    <button type="submit"
+            class="link-small link-danger"
+            style="background:none;border:none;cursor:pointer;"
+            onclick="return confirm('Are you sure you want to permanently delete this admin?');">
+        Delete
+    </button>
+</form>
+                     <span class="divider">·</span>
+    <a href="{% url 'view_admin' admin.id %}" class="link-small">View</a>
+</td>
 
-            {% if admin.is_active %}
-                <a href="{% url 'delete_admin' admin.id %}" class="link-small link-danger">
-                    Deactivate
-                </a>
-            {% else %}
-                <a href="{% url 'activate_admin' admin.id %}" class="link-small" style="color:#4ade80;">
-                    Activate
-                </a>
-            {% endif %}
-        </td>
-
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="4" class="admin-empty">
-            No admins found.
-            <a href="{% url 'add_admin' %}">Create the first admin</a>.
-        </td>
-    </tr>
-    {% endfor %}
-</tbody>    </table>
+                   </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="admin-empty">
+                        No admins found.
+                        <a href="{% url 'add_admin' %}">Create the first admin</a>.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
     </div>
 </section>
 {% endblock %}
@@ -164,7 +181,7 @@
 .badge-active { background:#065f46; color:#6ee7b7; }
 .badge-inactive { background:#7f1d1d; color:#fecaca; }
 
-.admin-actions { text-align:right; }
+.admin-actions { text-align:right; white-space:nowrap; }
 
 .link-small {
     font-size:0.8rem;
@@ -173,6 +190,8 @@
 }
 
 .link-danger { color:#f87171; }
+
+.divider { margin:0 0.25rem; color:#6b7280; }
 
 .admin-empty {
     text-align:center;

@@ -1,10 +1,255 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-</body>
-</html>
+{% block title %}Edit Admin{% endblock %}
+
+{% block content %}
+<section class="admin-edit">
+    <div class="admin-edit-card">
+        <h2 class="admin-edit-title">Edit Admin</h2>
+        <p class="admin-edit-subtitle">
+
+        </p>
+
+        <form method="POST" id="editAdminForm">
+            {% csrf_token %}
+
+            <!-- ID (readonly) -->
+
+
+            <!-- Email -->
+            <div class="field">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ admin.email }}"
+                    required
+                >
+            </div>
+
+            <!-- Password -->
+           <div class="field">
+    <label for="password">New Password</label>
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Leave blank to keep current password"
+    >
+</div>
+
+            <!-- Role -->
+            <div class="field">
+                <label>Role</label>
+                <input type="text" value="{{ admin.role }}" readonly>
+            </div>
+
+            <!-- Status -->
+            <div class="field">
+                <label>Status</label>
+                <input
+                    type="text"
+                    value="{% if admin.is_active %}Active{% else %}Inactive{% endif %}"
+                    readonly
+                >
+            </div>
+
+            <!-- Created At -->
+            <div class="field">
+                <label>Created At</label>
+                <input
+                    type="text"
+                    value="{{ admin.created_at|date:'Y-m-d H:i' }}"
+                    readonly
+                >
+            </div>
+
+            <!-- Updated At -->
+            <div class="field">
+                <label>Last Updated</label>
+                <input
+                    type="text"
+                    value="{{ admin.updated_at|date:'Y-m-d H:i' }}"
+                    readonly
+                >
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary" id="submitBtn">Update Admin</button>
+                <a href="/admin-list/" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.admin-edit {
+    display:flex;
+    justify-content:center;
+    padding:2rem 1rem;
+}
+
+.admin-edit-card {
+    width:100%;
+    max-width:520px;
+    background:#0f172a;
+    border:1px solid #1f2937;
+    border-radius:14px;
+    padding:1.75rem 1.5rem 1.9rem;
+}
+
+.admin-edit-title {
+    font-size:1.35rem;
+    margin-bottom:0.25rem;
+}
+
+.admin-edit-subtitle {
+    font-size:0.9rem;
+    color:#9ca3af;
+    margin-bottom:1.5rem;
+}
+
+.admin-edit-card .field {
+    display:flex;
+    flex-direction:column;
+    gap:0.25rem;
+    margin-bottom:0.9rem;
+}
+
+.admin-edit-card label {
+    font-size:0.9rem;
+    font-weight:500;
+    color:#e5e7eb;
+}
+
+.admin-edit-card .hint {
+    font-size:0.8rem;
+    color:#9ca3af;
+    font-weight:400;
+}
+
+.admin-edit-card input {
+    padding:0.55rem 0.7rem;
+    border-radius:8px;
+    border:1px solid #374151;
+    background:#020617;
+    color:#e5e7eb;
+    font-size:0.9rem;
+}
+
+.admin-edit-card input[readonly] {
+    background:#020617;
+    opacity:0.8;
+}
+
+.password-row {
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+}
+
+.password-row input {
+    flex:1;
+}
+
+.toggle-password {
+    border-radius:999px;
+    border:1px solid #4b5563;
+    padding:0.35rem 0.7rem;
+    font-size:0.8rem;
+    background:#020617;
+    color:#e5e7eb;
+    cursor:pointer;
+}
+
+.toggle-password:hover {
+    background:#111827;
+}
+
+.password-note {
+    margin-top:0.2rem;
+    font-size:0.8rem;
+    color:#9ca3af;
+}
+
+.actions {
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    margin-top:1.2rem;
+}
+
+.btn-primary,
+.btn-secondary {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0.55rem 1.1rem;
+    border-radius:999px;
+    font-size:0.9rem;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.btn-primary {
+    border:none;
+    background:#2563eb;
+    color:#fff;
+}
+
+.btn-primary:hover {
+    background:#1d4ed8;
+}
+
+.btn-secondary {
+    border:1px solid #4b5563;
+    background:transparent;
+    color:#e5e7eb;
+}
+
+.btn-secondary:hover {
+    background:#111827;
+}
+</style>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+(function () {
+    const passwordInput = document.getElementById('password');
+    const passwordNote = document.getElementById('passwordNote');
+    const togglePassword = document.getElementById('togglePassword');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('editAdminForm');
+
+    if (passwordInput && passwordNote) {
+        passwordInput.addEventListener('input', function () {
+            if (passwordInput.value.trim().length > 0) {
+                passwordNote.textContent = 'Password will be updated when you save.';
+            } else {
+                passwordNote.textContent = 'Current password will remain unchanged.';
+            }
+        });
+    }
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            togglePassword.textContent = isHidden ? 'Hide' : 'Show';
+        });
+    }
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', function () {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Updating...';
+        });
+    }
+})();
+</script>
+{% endblock %}
