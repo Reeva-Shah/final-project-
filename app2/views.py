@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.hashers import make_password, check_password
 from .models import *
 from django.contrib.auth import authenticate, logout as l
+from django.contrib import messages
 
 
 def login(request):
@@ -102,8 +103,18 @@ def admin_list(request):
         return redirect("login")
 
     admins = Admin.objects.all()
-    return render(request, "APP2/admin_list.html", {"admins": admins})
 
+    current_admin = ""
+    try:
+        admin_obj = Admin.objects.get(id=admin_id)
+        current_admin = admin_obj.email
+    except Admin.DoesNotExist:
+        pass
+
+    return render(request, "APP2/admin_list.html", {
+        "admins": admins,
+        "current_admin": current_admin
+    })
 
 def add_admin(request):
     admin_id = request.session.get("admin_id")
@@ -163,11 +174,17 @@ def deactivate_admin(request, admin_id):
 
     try:
         admin = Admin.objects.get(id=admin_id)
-        if admin.id != current_admin_id:
-            admin.is_active = False
-            admin.save()
+
+        if admin.id == current_admin_id:
+            messages.error(request, "You cannot deactivate your own account while logged in.")
+            return redirect("admin-list")
+
+        admin.is_active = False
+        admin.save()
+        messages.success(request, "Admin has been deactivated successfully.")
+
     except Admin.DoesNotExist:
-        pass
+        messages.error(request, "Admin not found.")
 
     return redirect("admin-list")
 
@@ -201,20 +218,21 @@ def view_admin(request, admin_id):
 
 
 def logout(request):
+
     admin_id = request.session.get("admin_id")
 
-    if not admin_id:
-        return redirect("login")
-
-    try:
-        admin = Admin.objects.get(id=admin_id)
-        current_email = admin.email
-    except Admin.DoesNotExist:
-        current_email = ""
-
     if request.method == "POST":
-        # Clear the session to log out
         request.session.flush()
         return redirect("login")
 
-    return render(request, "logout.html", {"current_admin_email": current_email})
+    current_email = ""
+    if admin_id:
+        try:
+            admin = Admin.objects.get(id=admin_id)
+            current_email = admin.email
+        except Admin.DoesNotExist:
+            pass
+
+    return render(request, "logout.html", {
+        "current_admin_email": current_email
+    })

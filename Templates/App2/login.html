@@ -237,15 +237,13 @@
                 Secure access to the <span>Seminar Feedback</span> admin panel.
             </p>
         </header>
-{% if error %}
-    <p style="color:red;">{{ error }}</p>
-{% endif %}
+
         <form method="POST" action="" class="auth-form" id="loginForm">
             {% csrf_token %}
 
             {% if error %}
             <div class="error-box">
-                {{ error }}cd pro
+                {{ error }}
             </div>
             {% endif %}
 
