@@ -1,10 +1,217 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Feedback</title>
+
+    <style>
+        :root{
+            --bg:#0b1220;
+            --card:#0f172a;
+            --border:#1f2937;
+            --text:#e5e7eb;
+            --muted:#9ca3af;
+            --head:#111827;
+            --accent:#2563eb;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+            background:linear-gradient(180deg,#050b18 0%,#0b1220 100%);
+            color:var(--text);
+            min-height:100vh;
+            padding:2rem 1rem;
+        }
+        .wrap{max-width:1300px;margin:0 auto;}
+        .header{
+            display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
+            margin-bottom:0.8rem;flex-wrap:wrap;
+        }
+        .header h2{font-size:1.5rem;letter-spacing:-0.02em}
+        .header p{color:var(--muted);font-size:0.9rem;margin-top:0.25rem}
+        .toolbar{
+            display:flex;gap:0.75rem;flex-wrap:wrap;width:100%;
+            margin:1rem 0 0.6rem;
+        }
+        .search{
+            flex:1;min-width:260px;
+            padding:0.55rem 0.8rem;border-radius:10px;
+            border:1px solid var(--border);background:#020617;color:var(--text);
+            font-size:0.9rem;
+        }
+        .search::placeholder{color:var(--muted)}
+        .count{color:var(--muted);font-size:0.85rem;align-self:center;white-space:nowrap;}
+
+        .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+        .table-wrap{width:100%;overflow:auto;}
+        table{width:100%;border-collapse:collapse;min-width:1200px;}
+
+        thead th{
+            background:var(--head);color:var(--muted);
+            font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;
+            padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);
+            position:sticky;top:0;z-index:1;
+        }
+
+        tbody td{
+            padding:0.85rem 1rem;border-bottom:1px solid #111827;
+            vertical-align:top;font-size:0.92rem;line-height:1.45;
+        }
+        tbody tr:last-child td{border-bottom:none;}
+
+        .pill{
+            display:inline-flex;padding:0.15rem 0.55rem;border-radius:999px;
+            background:rgba(37,99,235,0.15);color:#93c5fd;font-size:0.75rem;white-space:nowrap;
+        }
+
+        .copy-btn{
+            border:1px solid #334155;background:#020617;color:var(--text);
+            font-size:0.75rem;padding:0.2rem 0.55rem;border-radius:999px;
+            cursor:pointer;margin-left:0.4rem;
+        }
+        .copy-btn:hover{border-color:#64748b}
+
+        .empty{padding:1.2rem;color:var(--muted);}
+        .muted{color:var(--muted);font-size:0.85rem}
+    </style>
 </head>
+
 <body>
-$END$
+<div class="wrap">
+    <div class="header">
+        <div>
+            <h2>User Feedback</h2>
+            <p>Search and review submitted feedback in a clean table view.</p>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <input
+            id="searchInput"
+            class="search"
+            type="search"
+            placeholder="Search by student email, seminar topic, or answers..."
+            aria-label="Search feedback"
+        />
+        <div class="count">
+            Showing <span id="visibleCount">0</span> / <span id="totalCount">0</span>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table id="feedbackTable">
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Seminar</th>
+                        <th>Answer 1</th>
+                        <th>Answer 2</th>
+                        <th>Answer 3</th>
+                        <th>Answer 4</th>
+                        <th>Answer 5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in feedbacks %}
+                    <tr
+                        data-email="{{ f.student_email|lower }}"
+                        data-topic="{{ f.seminar.topic|lower }}"
+                        data-q1="{{ f.q1|lower }}"
+                        data-q2="{{ f.q2|lower }}"
+                        data-q3="{{ f.q3|lower }}"
+                        data-q4="{{ f.q4|lower }}"
+                        data-q5="{{ f.q5|lower }}"
+                    >
+                        <td>
+                            <span>{{ f.student_email }}</span>
+                            <button type="button" class="copy-btn" data-copy="{{ f.student_email }}">Copy</button>
+                        </td>
+                        <td><span class="pill">{{ f.seminar.topic }}</span></td>
+                        <td>{{ f.q1 }}</td>
+                        <td>{{ f.q2 }}</td>
+                        <td>{{ f.q3 }}</td>
+                        <td>{{ f.q4 }}</td>
+                        <td>{{ f.q5 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">No feedback found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p class="muted" style="margin-top:0.75rem;">
+
+    </p>
+</div>
+
+<script>
+(function () {
+    const table = document.getElementById('feedbackTable');
+    const search = document.getElementById('searchInput');
+    const visibleCount = document.getElementById('visibleCount');
+    const totalCount = document.getElementById('totalCount');
+
+    if (!table) return;
+
+    const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
+    totalCount.textContent = rows.length;
+
+    function updateCounts() {
+        const visible = rows.filter(r => r.style.display !== 'none').length;
+        visibleCount.textContent = visible;
+    }
+
+    function matches(row, q) {
+        if (!q) return true;
+        const parts = [
+            row.dataset.email || '',
+            row.dataset.topic || '',
+            row.dataset.q1 || '',
+            row.dataset.q2 || '',
+            row.dataset.q3 || '',
+            row.dataset.q4 || '',
+            row.dataset.q5 || ''
+        ];
+        return parts.some(p => p.includes(q));
+    }
+
+    if (search) {
+        search.addEventListener('input', function () {
+            const q = this.value.toLowerCase().trim();
+            rows.forEach(row => {
+                row.style.display = matches(row, q) ? '' : 'none';
+            });
+            updateCounts();
+        });
+    }
+
+    // Copy email buttons
+    table.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.copy-btn');
+        if (!btn) return;
+
+        const text = btn.getAttribute('data-copy') || '';
+        try {
+            await navigator.clipboard.writeText(text);
+            const old = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = old), 900);
+        } catch {
+            const old = btn.textContent;
+            btn.textContent = 'Copy failed';
+            setTimeout(() => (btn.textContent = old), 900);
+        }
+    });
+
+    updateCounts();
+})();
+</script>
 </body>
 </html>

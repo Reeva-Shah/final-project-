@@ -1,249 +1,249 @@
-{% extends "base.html" %}
+    {% extends "base.html" %}
 
-{% block title %}Admin List{% endblock %}
+    {% block title %}Admin List{% endblock %}
 
-{% block content %}
-<section class="admin-panel">
-    {% if messages %}
-    {% for message in messages %}
-        <div style="
-            padding:0.7rem 1rem;
-            margin-bottom:1rem;
-            border-radius:8px;
-            font-size:0.85rem;
-            {% if message.tags == 'error' %}
-                background:#7f1d1d;
-                color:#fecaca;
-            {% else %}
-                background:#065f46;
-                color:#6ee7b7;
-            {% endif %}
-        ">
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endif %}
-   <div class="admin-panel-header">
-    <div style="position:absolute; right:2rem; top:1.5rem; font-size:0.85rem; color:#9ca3af;">
-        Welcome, <strong style="color:#60a5fa;">{{ current_admin }}</strong>
-    </div>
-        <div>
-            <h2 class="admin-panel-title">Admin Panel</h2>
-            <p class="admin-panel-subtitle">Manage admin users, roles, and access.</p>
-        </div>
-        <a href="/add-admin/" class="btn btn-primary">+ Add Admin</a>
-    </div>
-
-    <div class="admin-panel-toolbar">
-        <input
-            type="search"
-            id="adminSearch"
-            class="admin-search"
-            placeholder="Search by email or role…"
-        >
-        <span class="admin-count">
-            Total: {{ admins|length }} admin{{ admins|length|pluralize }}
-        </span>
-    </div>
-
-    <div class="admin-table-wrap">
-        <table class="admin-table" id="adminTable">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th style="text-align:right;">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for admin in admins %}
-                <tr data-email="{{ admin.email|lower }}" data-role="{{ admin.role|lower }}">
-                    <!-- ID -->
-               <td>{{ forloop.counter }}</td>
-                    <!-- Email -->
-                    <td>{{ admin.email }}</td>
-
-                    <!-- Role -->
-                    <td>
-                        <span class="badge badge-role">{{ admin.role }}</span>
-                    </td>
-
-                    <!-- Status -->
-                    <!-- Status -->
-<td>
-    {% if admin.is_active %}
-        <span class="badge badge-active">Active</span>
-        <a href="{% url 'deactivate_admin' admin.id %}"
-   class="link-small link-danger">
-    Deactivate
-</a>
-    {% else %}
-        <span class="badge badge-inactive">Inactive</span>
-        <a href="{% url 'activate_admin' admin.id %}"
-           class="link-small"
-           style="margin-left: 0.5rem; color:#4ade80;">
-            Activate
-        </a>
+    {% block content %}
+    <section class="admin-panel">
+        {% if messages %}
+        {% for message in messages %}
+            <div style="
+                padding:0.7rem 1rem;
+                margin-bottom:1rem;
+                border-radius:8px;
+                font-size:0.85rem;
+                {% if message.tags == 'error' %}
+                    background:#7f1d1d;
+                    color:#fecaca;
+                {% else %}
+                    background:#065f46;
+                    color:#6ee7b7;
+                {% endif %}
+            ">
+                {{ message }}
+            </div>
+        {% endfor %}
     {% endif %}
-</td>
+       <div class="admin-panel-header">
+        <div style="position:absolute; right:2rem; top:1.5rem; font-size:0.85rem; color:#9ca3af;">
+            Welcome, <strong style="color:#60a5fa;">{{ current_admin }}</strong>
+        </div>
+            <div>
+                <h2 class="admin-panel-title">Admin Panel</h2>
+                <p class="admin-panel-subtitle">Manage admin users, roles, and access.</p>
+            </div>
+            <a href="/add_admin/" class="btn btn-primary">+ Add Admin</a>
+        </div>
 
-                    <!-- Actions: always Edit + Delete -->
-                 <td class="admin-actions">
-                <a href="{% url 'edit_admin' admin.id %}" class="link-small">Edit</a>
-                  <span class="divider">·</span>
-<form action="{% url 'delete_admin' admin.id %}"
-      method="POST"
-      style="display:inline;">
-    {% csrf_token %}
-    <button type="submit"
-            class="link-small link-danger"
-            style="background:none;border:none;cursor:pointer;"
-            onclick="return confirm('Are you sure you want to permanently delete this admin?');">
-        Delete
-    </button>
-</form>
-                     <span class="divider">·</span>
-    <a href="{% url 'view_admin' admin.id %}" class="link-small">View</a>
-</td>
+        <div class="admin-panel-toolbar">
+            <input
+                type="search"
+                id="adminSearch"
+                class="admin-search"
+                placeholder="Search by email or role…"
+            >
+            <span class="admin-count">
+                Total: {{ admins|length }} admin{{ admins|length|pluralize }}
+            </span>
+        </div>
 
-                   </td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="5" class="admin-empty">
-                        No admins found.
-                        <a href="{% url 'add_admin' %}">Create the first admin</a>.
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</section>
-{% endblock %}
+        <div class="admin-table-wrap">
+            <table class="admin-table" id="adminTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for admin in admins %}
+                    <tr data-email="{{ admin.email|lower }}" data-role="{{ admin.role|lower }}">
+                        <!-- ID -->
+                   <td>{{ forloop.counter }}</td>
+                        <!-- Email -->
+                        <td>{{ admin.email }}</td>
 
-{% block extra_head %}
-<style>
-.admin-panel { margin-top: 1rem; }
+                        <!-- Role -->
+                        <td>
+                            <span class="badge badge-role">{{ admin.role }}</span>
+                        </td>
 
-.admin-panel-header {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:1rem;
-}
+                        <!-- Status -->
+                        <!-- Status -->
+    <td>
+        {% if admin.is_active %}
+            <span class="badge badge-active">Active</span>
+            <a href="{% url 'deactivate_admin' admin.id %}"
+       class="link-small link-danger">
+        Deactivate
+    </a>
+        {% else %}
+            <span class="badge badge-inactive">Inactive</span>
+            <a href="{% url 'activate_admin' admin.id %}"
+               class="link-small"
+               style="margin-left: 0.5rem; color:#4ade80;">
+                Activate
+            </a>
+        {% endif %}
+    </td>
 
-.admin-panel-title { font-size:1.4rem; }
-.admin-panel-subtitle { font-size:0.9rem; color:#9ca3af; margin-top:0.25rem; }
+                        <!-- Actions: always Edit + Delete -->
+                     <td class="admin-actions">
+                    <a href="{% url 'edit_admin' admin.id %}" class="link-small">Edit</a>
+                      <span class="divider">·</span>
+    <form action="{% url 'delete_admin' admin.id %}"
+          method="POST"
+          style="display:inline;">
+        {% csrf_token %}
+        <button type="submit"
+                class="link-small link-danger"
+                style="background:none;border:none;cursor:pointer;"
+                onclick="return confirm('Are you sure you want to permanently delete this admin?');">
+            Delete
+        </button>
+    </form>
+                         <span class="divider">·</span>
+        <a href="{% url 'view_admin' admin.id %}" class="link-small">View</a>
+    </td>
 
-.btn.btn-primary {
-    padding:0.5rem 1rem;
-    border-radius:999px;
-    background:#2563eb;
-    color:#fff;
-    font-size:0.85rem;
-    font-weight:600;
-    text-decoration:none;
-}
+                       </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="admin-empty">
+                            No admins found.
+                            <a href="{% url 'add_admin' %}">Create the first admin</a>.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endblock %}
 
-.btn.btn-primary:hover { background:#1d4ed8; }
+    {% block extra_head %}
+    <style>
+    .admin-panel { margin-top: 1rem; }
 
-.admin-panel-toolbar {
-    display:flex;
-    justify-content:space-between;
-    margin-bottom:0.75rem;
-    flex-wrap:wrap;
-    gap:1rem;
-    position : relative;
-}
+    .admin-panel-header {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        margin-bottom:1rem;
+    }
 
-.admin-search {
-    flex:1;
-    min-width:200px;
-    padding:0.45rem 0.7rem;
-    border-radius:8px;
-    border:1px solid #374151;
-    background:#0f172a;
-    color:#fff;
-}
+    .admin-panel-title { font-size:1.4rem; }
+    .admin-panel-subtitle { font-size:0.9rem; color:#9ca3af; margin-top:0.25rem; }
 
-.admin-count { font-size:0.85rem; color:#9ca3af; }
+    .btn.btn-primary {
+        padding:0.5rem 1rem;
+        border-radius:999px;
+        background:#2563eb;
+        color:#fff;
+        font-size:0.85rem;
+        font-weight:600;
+        text-decoration:none;
+    }
 
-.admin-table-wrap {
-    border:1px solid #374151;
-    border-radius:12px;
-    overflow:hidden;
-}
+    .btn.btn-primary:hover { background:#1d4ed8; }
 
-.admin-table {
-    width:100%;
-    border-collapse:collapse;
-    font-size:0.9rem;
-}
+    .admin-panel-toolbar {
+        display:flex;
+        justify-content:space-between;
+        margin-bottom:0.75rem;
+        flex-wrap:wrap;
+        gap:1rem;
+        position : relative;
+    }
 
-.admin-table thead {
-    background:#111827;
-}
+    .admin-search {
+        flex:1;
+        min-width:200px;
+        padding:0.45rem 0.7rem;
+        border-radius:8px;
+        border:1px solid #374151;
+        background:#0f172a;
+        color:#fff;
+    }
 
-.admin-table th,
-.admin-table td {
-    padding:0.7rem 0.9rem;
-    border-bottom:1px solid #1f2937;
-}
+    .admin-count { font-size:0.85rem; color:#9ca3af; }
 
-.badge {
-    padding:0.15rem 0.5rem;
-    border-radius:999px;
-    font-size:0.7rem;
-    font-weight:500;
-}
+    .admin-table-wrap {
+        border:1px solid #374151;
+        border-radius:12px;
+        overflow:hidden;
+    }
 
-.badge-role { background:#1e3a8a; color:#bfdbfe; }
-.badge-active { background:#065f46; color:#6ee7b7; }
-.badge-inactive { background:#7f1d1d; color:#fecaca; }
+    .admin-table {
+        width:100%;
+        border-collapse:collapse;
+        font-size:0.9rem;
+    }
 
-.admin-actions { text-align:right; white-space:nowrap; }
+    .admin-table thead {
+        background:#111827;
+    }
 
-.link-small {
-    font-size:0.8rem;
-    color:#60a5fa;
-    text-decoration:none;
-}
+    .admin-table th,
+    .admin-table td {
+        padding:0.7rem 0.9rem;
+        border-bottom:1px solid #1f2937;
+    }
 
-.link-danger { color:#f87171; }
+    .badge {
+        padding:0.15rem 0.5rem;
+        border-radius:999px;
+        font-size:0.7rem;
+        font-weight:500;
+    }
 
-.divider { margin:0 0.25rem; color:#6b7280; }
+    .badge-role { background:#1e3a8a; color:#bfdbfe; }
+    .badge-active { background:#065f46; color:#6ee7b7; }
+    .badge-inactive { background:#7f1d1d; color:#fecaca; }
 
-.admin-empty {
-    text-align:center;
-    padding:1rem;
-    color:#9ca3af;
-}
-</style>
-{% endblock %}
+    .admin-actions { text-align:right; white-space:nowrap; }
 
-{% block extra_script %}
-<script>
-(function () {
-    const searchInput = document.getElementById('adminSearch');
-    const table = document.getElementById('adminTable');
-    if (!searchInput || !table) return;
+    .link-small {
+        font-size:0.8rem;
+        color:#60a5fa;
+        text-decoration:none;
+    }
 
-    const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
+    .link-danger { color:#f87171; }
 
-    searchInput.addEventListener('input', function () {
-        const q = this.value.toLowerCase().trim();
-        rows.forEach(row => {
-            const email = row.dataset.email || '';
-            const role = row.dataset.role || '';
-            row.style.display =
-                !q || email.includes(q) || role.includes(q)
-                ? ''
-                : 'none';
+    .divider { margin:0 0.25rem; color:#6b7280; }
+
+    .admin-empty {
+        text-align:center;
+        padding:1rem;
+        color:#9ca3af;
+    }
+    </style>
+    {% endblock %}
+
+    {% block extra_script %}
+    <script>
+    (function () {
+        const searchInput = document.getElementById('adminSearch');
+        const table = document.getElementById('adminTable');
+        if (!searchInput || !table) return;
+
+        const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
+
+        searchInput.addEventListener('input', function () {
+            const q = this.value.toLowerCase().trim();
+            rows.forEach(row => {
+                const email = row.dataset.email || '';
+                const role = row.dataset.role || '';
+                row.style.display =
+                    !q || email.includes(q) || role.includes(q)
+                    ? ''
+                    : 'none';
+            });
         });
-    });
-})();
-</script>
-{% endblock %}
+    })();
+    </script>
+    {% endblock %}

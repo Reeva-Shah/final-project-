@@ -3,6 +3,9 @@ from django.contrib.auth.hashers import make_password, check_password
 from .models import *
 from django.contrib.auth import authenticate, logout as l
 from django.contrib import messages
+from app1.models import *
+
+
 
 
 def login(request):
@@ -43,7 +46,7 @@ def dashboard(req):
     seminar_data = []
 
     for s in seminars:
-        submitted = Feedback.objects.filter(seminar=s).values('email').distinct().count()
+        submitted = Feedback.objects.filter(seminar=s).values('student_email').distinct().count()
         remaining = s.total_students - submitted
 
         seminar_data.append({
@@ -71,24 +74,17 @@ def seminar(req):
         faculty = req.POST.get('faculty')
         date = req.POST.get('date')
         time = req.POST.get('time')
-        total_student = req.POST.get('total_students')
+        total_students = req.POST.get('total_students')
+        led_by=req.POST.get('led_by')
 
         seminar = Seminar.objects.create(
             topic=topic,
             faculty=faculty,
             date=date,
             time=time,
-            total_students=total_student
+            total_students=total_students,
+            led_by=led_by
         )
-
-        questions = req.POST.getlist('question')
-
-        for q in questions:
-            if q.strip() != "":
-                Question.objects.create(
-                    seminar=seminar,
-                    question_text=q
-                )
 
         return redirect('dashboard')
 
@@ -130,7 +126,7 @@ def add_admin(request):
             password=make_password(password),
             is_active=True
         )
-        return redirect("admin-list")
+        return redirect("admin_list")
 
     return render(request, "APP2/add_admin.html")
 
@@ -147,11 +143,12 @@ def edit_admin(request, admin_id):
         if new_password and new_password.strip() != "":
             admin.password = make_password(new_password)
         admin.save()
-        return redirect("admin-list")  # change to your URL name if different
+        return redirect("admin_list")  # change to your URL name if different
 
     return render(request, "edit_admin.html", {
         "admin": admin
     })
+
 def delete_admin(request, admin_id):
     if request.method == "POST":
         current_admin_id = request.session.get("admin_id")
@@ -160,11 +157,11 @@ def delete_admin(request, admin_id):
         try:
             admin = Admin.objects.get(id=admin_id)
             if admin.id == current_admin_id:
-                return redirect("admin-list")
+                return redirect("admin_list")
             admin.delete()
         except Admin.DoesNotExist:
             pass
-    return redirect("admin-list")
+    return redirect("admin_list")
 
 
 def deactivate_admin(request, admin_id):
@@ -177,7 +174,7 @@ def deactivate_admin(request, admin_id):
 
         if admin.id == current_admin_id:
             messages.error(request, "You cannot deactivate your own account while logged in.")
-            return redirect("admin-list")
+            return redirect("admin_list")
 
         admin.is_active = False
         admin.save()
@@ -186,7 +183,7 @@ def deactivate_admin(request, admin_id):
     except Admin.DoesNotExist:
         messages.error(request, "Admin not found.")
 
-    return redirect("admin-list")
+    return redirect("admin_list")
 
 def activate_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
@@ -200,7 +197,7 @@ def activate_admin(request, admin_id):
     except Admin.DoesNotExist:
         pass
 
-    return redirect("admin-list")
+    return redirect("admin_list")
 
 def view_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
@@ -209,7 +206,7 @@ def view_admin(request, admin_id):
     try:
         admin = Admin.objects.get(id=admin_id)
     except Admin.DoesNotExist:
-        return redirect("admin-list")
+        return redirect("admin_list")
     # seminars = Seminar.objects.filter(created_by=admin)
     return render(request, "APP2/view_admin.html", {
         "admin": admin,
@@ -236,3 +233,18 @@ def logout(request):
     return render(request, "logout.html", {
         "current_admin_email": current_email
     })
+
+def feedback_list(request):
+
+    admin_id = request.session.get("admin_id")
+    if not admin_id:
+        return redirect("login")
+
+    feedbacks = Feedback.objects.select_related('seminar').all()
+
+    return render(request, "APP2/feedback_list.html", {
+        "feedbacks": feedbacks
+    })
+
+
+

@@ -99,9 +99,9 @@ body{
 
     <a href="/dashboard/">Dashboard</a>
     <a href="/seminar/">Create Seminar</a>
-    <a href="/feedback-list/">User Feedback</a>
-    <a href="{% url 'admin-list' %}">Admin</a>
-    <a href="/logout/">Logout</a>
+    <a href="/feedback_list/">User Feedback</a>
+    <a href="/admin_list/">Admin</a>
+  <a href="{% url 'logout' %}">Logout</a>
 </div>
 
 <div class="main">
@@ -121,6 +121,7 @@ body{
         <p><strong>Time:</strong> {{ data.seminar.time }}</p>
         <p><strong>Total Students Allowed:</strong> {{ data.seminar.total_students }}</p>
         <p><strong>Submitted:</strong> {{ data.submitted }}/{{ data.seminar.total_students }}</p>
+        <p><strong>Remaining:</strong> {{ data.remaining }}</p>
     </div>
     {% endfor %}
 </div></div>
