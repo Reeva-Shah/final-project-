@@ -28,7 +28,7 @@ def feedback(request, seminar_id):
 
         # 2️⃣ Check duplicate email
         if Feedback.objects.filter(seminar=seminar, student_email=student_email).exists():
-            return render(request, "app1/submit_feedback.html", {
+            return render(request, "app1/feedback.html", {
                 "seminar": seminar,
                 "error": "You have already submitted feedback."
             })
