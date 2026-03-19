@@ -11,42 +11,27 @@
 
     <style>
         :root {
-            --bg: #0f1419;
-            --sidebar: #0b1117;
-            --surface: #111827;
-            --surface-alt: #1f2933;
-            --border: rgba(148, 163, 184, 0.25);
-            --accent: #3b82f6;
-            --accent-soft: rgba(59, 130, 246, 0.15);
-            --accent-strong: #2563eb;
-            --text: #e5e7eb;
-            --muted: #9ca3af;
-            --error: #ef4444;
+            --bg: #f3f4f8;
+            --sidebar: #ffffff;
+            --surface: #ffffff;
+            --surface-alt: #f9fafb;
+            --border: rgba(15, 23, 42, 0.12);
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --accent-strong: #1d4ed8;
+            --text: #020617;
+            --muted: #4b5563;
+            --error: #b91c1c;
             --radius: 16px;
             --radius-sm: 10px;
-            --shadow: 0 22px 46px rgba(15, 23, 42, 0.8);
+            --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
         }
-        /* Make the form card take full width */
-        .layout {
-          display: block; /* remove grid */
-       }
-
-       .card {
-        width: 100%;
-           }
-
-/* Optional: make page-shell take full width for larger screens */
-.page-shell {
-    max-width: 100%;
-    margin: 2rem auto;
-    padding: 0 2rem;
-}
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at top, #1f2933 0, #020617 70%);
+            background: var(--bg);
             color: var(--text);
             display: flex;
             min-height: 100vh;
@@ -64,6 +49,8 @@
         .sidebar h2 {
             font-size: 1.2rem;
             margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+            color: var(--text);
         }
 
         .sidebar a {
@@ -74,18 +61,21 @@
             text-decoration: none;
             color: var(--muted);
             font-size: 0.9rem;
-            transition: 0.2s;
+            transition: background 0.2s, color 0.2s;
         }
 
         .sidebar a:hover {
-            background: rgba(59,130,246,0.15);
-            color: var(--text);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
         }
 
         /* Main content */
         .main {
             flex: 1;
-            padding: 2rem;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
         .navbar {
@@ -93,92 +83,186 @@
             align-items: center;
             justify-content: space-between;
             padding: 1rem 2rem;
-            background: rgba(15, 23, 42, 0.95);
-            border-bottom: 1px solid rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(10px);
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 10;
         }
 
-        .navbar h2 { font-size: 1.25rem; letter-spacing: -0.03em; }
+        .navbar h2 {
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+
         .navbar a {
             color: var(--muted);
             text-decoration: none;
             font-size: 0.9rem;
             border-radius: 999px;
             padding: 0.4rem 0.9rem;
-            border: 1px solid rgba(148, 163, 184, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.6);
             transition: background 0.18s, border-color 0.18s, color 0.18s;
         }
+
         .navbar a:hover {
-            background: rgba(148, 163, 184, 0.1);
-            border-color: rgba(148, 163, 184, 0.7);
-            color: #e5e7eb;
+            background: var(--accent-soft);
+            border-color: var(--accent-strong);
+            color: var(--accent-strong);
         }
 
-        .page-shell { max-width: 1100px; margin: 2rem auto 3rem; padding: 0 1.5rem; }
-        .page-header { margin-bottom: 1.5rem; }
-        .page-header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 0.25rem; }
-        .page-header p { font-size: 0.9rem; color: var(--muted); }
+        .page-shell {
+            max-width: 100%;
+            margin: 2rem 0 3rem 0;
 
-        .layout { display: grid; grid-template-columns: 1.6fr 1.2fr; gap: 1.5rem; }
-        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+        }
 
-        .card {
-            background: radial-gradient(circle at top left, #1f2933, #020617);
-            border-radius: var(--radius);
-            padding: 1.8rem 1.6rem;
-            border: 1px solid rgba(15, 23, 42, 0.9);
-            box-shadow: var(--shadow);
+        .page-header {
             margin-bottom: 1.5rem;
         }
 
-        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.8rem; letter-spacing: -0.02em; }
-        .card-subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.4rem; }
+        .page-header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.25rem;
+            color: var(--text);
+        }
 
-        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.1rem; }
-        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+        .page-header p {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
 
-        .field { display: flex; flex-direction: column; gap: 0.35rem; }
-        .field label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
-        .field input { width: 100%; padding: 0.8rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(15,23,42,0.9); color: var(--text); font-size: 0.95rem; outline: none; }
-        .field input::placeholder { color: rgba(148, 163, 184, 0.7); }
-        .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(59,130,246,0.4); background: rgba(15,23,42,1); }
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr; /* full width form */
+            gap: 0;
+                margin-top: 20px;
+        }
 
-        .submit-row { margin-top: 1.4rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
-        .submit-btn, .secondary-btn { border-radius: 999px; padding: 0.8rem 1.4rem; border: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; transition: background 0.16s, transform 0.1s, box-shadow 0.16s, opacity 0.1s; }
-        .submit-btn { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4); }
-        .submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 18px 40px rgba(37,99,235,0.45); }
-        .submit-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 12px 26px rgba(37,99,235,0.35); }
-        .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; box-shadow: none; }
-        .secondary-btn { background: rgba(15,23,42,0.9); color: var(--muted); border: 1px solid var(--border); }
-        .secondary-btn:hover { background: rgba(30,64,175,0.12); color: var(--text); }
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.8rem 1.6rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
 
-        /* Preview styles */
-        .preview-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.7rem; }
-        .preview-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
-        .preview-line { font-size: 0.86rem; margin-bottom: 0.2rem; }
-        .preview-line span { color: var(--muted); }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
 
-        /* ===== FULL WIDTH SEMINAR FORM OVERRIDE ===== */
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 1.4rem;
+        }
 
-.page-shell {
-    max-width: 100% !important;
-    margin: 2rem 0 3rem 0 !important;
-    padding: 0 2rem !important;
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem 1.1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .field label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .field input {
+            width: 100%;
+            padding: 0.8rem 0.85rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .field input::placeholder {
+            color: #9ca3af;
+        }
+
+        .field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+            background: #ffffff;
+        }
+
+        .submit-row {
+            margin-top: 1.4rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .submit-btn,
+        .secondary-btn {
+            border-radius: 999px;
+            padding: 0.8rem 1.4rem;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.16s, transform 0.1s, box-shadow 0.16s, opacity 0.1s;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #fff;
+            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.25);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 40px rgba(37, 99, 235, 0.3);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.22);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .secondary-btn {
+            background: var(--surface-alt);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .secondary-btn:hover {
+            background: #e5e7eb;
+            color: var(--text);
+        }
+
 }
-
-.layout {
-    display: grid !important;
-    grid-template-columns: 1fr !important; /* single full width column */
-    gap: 0 !important;
-}
-
-.card {
-    width: 100% !important;
-}
-
     </style>
 </head>
 <body>
@@ -187,10 +271,12 @@
 <div class="sidebar">
     <h2>Admin Panel</h2>
     <a href="/dashboard/">Dashboard</a>
-    <a href="/seminar/">Create Seminar</a>
-    <a href="/feedback-list/">User Feedback</a>
-    <a href="/add-admin/">Admin</a>
-    <a href="/login/">Logout</a>
+    <a href="{% url 'seminar' %}">Create Seminar</a>
+    <a href="{% url 'feedback_list' %}">User Feedback</a>
+    <a href="{% url 'admin_list' %}">Admin</a>
+    <a href="{% url 'logout' %}">Logout</a>
+    <a href="{% url 'seminar_list' %}">Seminar_list</a>
+
 </div>
 
 <!-- Main content -->
@@ -198,51 +284,81 @@
 
     <div class="navbar">
         <h2>Create New Seminar</h2>
+
     </div>
-
-    <div class="page-shell">
-        <div class="page-header">
-
-        </div>
-
         <div class="layout">
-            <!-- Left: form -->
             <div class="card">
                 <h2 class="card-title">Seminar details</h2>
                 <p class="card-subtitle">Basic information about the seminar and capacity.</p>
-                  {% block content %}
+
+                {% block content %}
                 <form method="POST" id="createSeminarForm">
                     {% csrf_token %}
 
                     <div class="form-grid">
                         <div class="field">
                             <label for="topic">Seminar Topic</label>
-                            <input type="text" id="topic" name="topic" placeholder="e.g. Introduction to AI" required>
+                            <input
+                                type="text"
+                                id="topic"
+                                name="topic"
+                                placeholder="e.g. Introduction to AI"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="faculty">Faculty Name</label>
-                            <input type="text" id="faculty" name="faculty" placeholder="e.g. Dr. Mehta" required>
+                            <input
+                                type="text"
+                                id="faculty"
+                                name="faculty"
+                                placeholder="e.g. Dr. Mehta"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="led_by">Led By</label>
-                            <input type="text" id="led_by" name="led_by" placeholder="e.g. John Doe" required>
+                            <input
+                                type="text"
+                                id="led_by"
+                                name="led_by"
+                                placeholder="e.g. John Doe"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="date">Date</label>
-                            <input type="date" id="date" name="date" required>
+                            <input
+                                type="date"
+                                id="date"
+                                name="date"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="time">Time</label>
-                            <input type="time" id="time" name="time" required>
+                            <input
+                                type="time"
+                                id="time"
+                                name="time"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="total_students">Total Students Allowed</label>
-                            <input type="number" id="total_students" name="total_students" placeholder="Enter total seats" min="1" required>
+                            <input
+                                type="number"
+                                id="total_students"
+                                name="total_students"
+                                placeholder="Enter total seats"
+                                min="1"
+                                required
+                            >
                         </div>
                     </div>
 
@@ -253,9 +369,7 @@
                 </form>
                 {% endblock %}
             </div>
-
-            <!-- Right: live preview -->
-              </div>
+        </div>
     </div>
 </div>
 
@@ -297,6 +411,7 @@
     }
 
     function updatePreview() {
+        if (!previewTopic) return; // if no preview in this template, just skip
         previewTopic.textContent = topicInput.value || 'Seminar topic will appear here';
         previewFaculty.textContent = facultyInput.value || 'Not set';
         previewLedBy.textContent = ledByInput.value || 'Not set';

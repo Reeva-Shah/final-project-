@@ -1,5 +1,10 @@
-{% load static %}
-<!DOCTYPE html>
+{% extends "base.html" %}
+
+
+{% block title %}
+{% endblock %}
+
+{% block content %}{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
@@ -8,18 +13,19 @@
 
     <style>
         :root{
-            --bg:#0b1220;
-            --card:#0f172a;
-            --border:#1f2937;
-            --text:#e5e7eb;
-            --muted:#9ca3af;
-            --head:#111827;
+            /* light / white theme */
+            --bg:#f3f4f8;
+            --card:#ffffff;
+            --border:#e5e7eb;
+            --text:#111827;
+            --muted:#6b7280;
+            --head:#f9fafb;
             --accent:#2563eb;
         }
         *{box-sizing:border-box;margin:0;padding:0}
         body{
             font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
-            background:linear-gradient(180deg,#050b18 0%,#0b1220 100%);
+            background:var(--bg);
             color:var(--text);
             min-height:100vh;
             padding:2rem 1rem;
@@ -29,7 +35,7 @@
             display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
             margin-bottom:0.8rem;flex-wrap:wrap;
         }
-        .header h2{font-size:1.5rem;letter-spacing:-0.02em}
+        .header h2{font-size:1.5rem;letter-spacing:-0.02em;color:var(--text);}
         .header p{color:var(--muted);font-size:0.9rem;margin-top:0.25rem}
         .toolbar{
             display:flex;gap:0.75rem;flex-wrap:wrap;width:100%;
@@ -38,13 +44,13 @@
         .search{
             flex:1;min-width:260px;
             padding:0.55rem 0.8rem;border-radius:10px;
-            border:1px solid var(--border);background:#020617;color:var(--text);
+            border:1px solid var(--border);background:#ffffff;color:var(--text);
             font-size:0.9rem;
         }
         .search::placeholder{color:var(--muted)}
         .count{color:var(--muted);font-size:0.85rem;align-self:center;white-space:nowrap;}
 
-        .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+        .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,0.08);}
         .table-wrap{width:100%;overflow:auto;}
         table{width:100%;border-collapse:collapse;min-width:1200px;}
 
@@ -52,28 +58,30 @@
             background:var(--head);color:var(--muted);
             font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;
             padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);
-            position:sticky;top:0;z-index:1;
+            position:sticky;top:0px;z-index:5;
         }
 
         tbody td{
-            padding:0.85rem 1rem;border-bottom:1px solid #111827;
-            vertical-align:top;font-size:0.92rem;line-height:1.45;
+            padding:0.85rem 1rem;border-bottom:1px solid var(--border);
+            vertical-align:top;font-size:0.92rem;line-height:1.45;color:var(--text);
+            background:#ffffff;
         }
+        tbody tr:nth-child(even) td{background:#f9fafb;}
         tbody tr:last-child td{border-bottom:none;}
 
         .pill{
             display:inline-flex;padding:0.15rem 0.55rem;border-radius:999px;
-            background:rgba(37,99,235,0.15);color:#93c5fd;font-size:0.75rem;white-space:nowrap;
+            background:rgba(37,99,235,0.10);color:#1d4ed8;font-size:0.75rem;white-space:nowrap;
         }
 
         .copy-btn{
-            border:1px solid #334155;background:#020617;color:var(--text);
+            border:1px solid #d1d5db;background:#ffffff;color:var(--text);
             font-size:0.75rem;padding:0.2rem 0.55rem;border-radius:999px;
             cursor:pointer;margin-left:0.4rem;
         }
-        .copy-btn:hover{border-color:#64748b}
+        .copy-btn:hover{border-color:#9ca3af;background:#f3f4f6;}
 
-        .empty{padding:1.2rem;color:var(--muted);}
+        .empty{padding:1.2rem;color:var(--muted);background:#ffffff;}
         .muted{color:var(--muted);font-size:0.85rem}
     </style>
 </head>
@@ -83,7 +91,6 @@
     <div class="header">
         <div>
             <h2>User Feedback</h2>
-            <p>Search and review submitted feedback in a clean table view.</p>
         </div>
     </div>
 
@@ -92,7 +99,7 @@
             id="searchInput"
             class="search"
             type="search"
-            placeholder="Search by student email, seminar topic, or answers..."
+            placeholder="Search by student email"
             aria-label="Search feedback"
         />
         <div class="count">
@@ -127,7 +134,7 @@
                     >
                         <td>
                             <span>{{ f.student_email }}</span>
-                            <button type="button" class="copy-btn" data-copy="{{ f.student_email }}">Copy</button>
+
                         </td>
                         <td><span class="pill">{{ f.seminar.topic }}</span></td>
                         <td>{{ f.q1 }}</td>
@@ -215,3 +222,4 @@
 </script>
 </body>
 </html>
+{% endblock %}

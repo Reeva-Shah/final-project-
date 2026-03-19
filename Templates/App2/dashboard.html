@@ -10,23 +10,24 @@
 
 <style>
 :root {
-    --bg:#0f1419;
-    --sidebar:#0b1117;
-    --surface:#111827;
-    --border:rgba(148,163,184,0.25);
-    --accent:#3b82f6;
-    --accent-strong:#2563eb;
-    --text:#e5e7eb;
-    --muted:#9ca3af;
+    --bg:#f3f4f8;
+    --sidebar:#ffffff;
+    --surface:#ffffff;
+    --border:rgba(15,23,42,0.12);
+    --accent:#2563eb;
+    --accent-soft:rgba(37,99,235,0.08);
+    --accent-strong:#1d4ed8;
+    --text:#020617;
+    --muted:#4b5563;
     --radius:16px;
-    --shadow:0 22px 46px rgba(15,23,42,0.8);
+    --shadow:0 16px 40px rgba(15,23,42,0.08);
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
 
 body{
     font-family:'DM Sans',sans-serif;
-    background:radial-gradient(circle at top,#1f2933 0,#020617 70%);
+    background:var(--bg);
     color:var(--text);
     display:flex;
 }
@@ -43,22 +44,24 @@ body{
 .sidebar h2{
     font-size:1.2rem;
     margin-bottom:2rem;
+    letter-spacing:-0.02em;
+    color:var(--text);
 }
 
 .sidebar a{
     display:block;
-    padding:0.7rem 1rem;
+    padding:0.65rem 0.9rem;
     margin-bottom:0.6rem;
     border-radius:10px;
     text-decoration:none;
     color:var(--muted);
     font-size:0.9rem;
-    transition:0.2s;
+    transition:background 0.18s,color 0.18s;
 }
 
 .sidebar a:hover{
-    background:rgba(59,130,246,0.15);
-    color:var(--text);
+    background:var(--accent-soft);
+    color:var(--accent-strong);
 }
 
 /* Main */
@@ -68,26 +71,51 @@ body{
 }
 
 .page-header{
-    margin-bottom:2rem;
+    margin-bottom:1.5rem;
 }
 
 .page-header h1{
     font-size:1.4rem;
+    letter-spacing:-0.02em;
+    margin-bottom:0.2rem;
+    color:var(--text);
 }
 
+.page-header p{
+    font-size:0.9rem;
+    color:var(--muted);
+}
+
+/* Cards */
 .card{
-    background:radial-gradient(circle at top left,#1f2933,#020617);
-    padding:1.8rem;
+    background:var(--surface);
+    padding:1.4rem 1.5rem;
     border-radius:var(--radius);
     border:1px solid var(--border);
     box-shadow:var(--shadow);
     margin-bottom:1.5rem;
+    text-align:center;
 }
-    .cards-wrapper {
+
+.card h3{
+    font-size:1.1rem;
+    margin-bottom:0.4rem;
+    color:var(--text);
+}
+
+.card p{
+    font-size:1.1rem;
+    color:var(--accent-strong);
+    margin:0.15rem 0;
+    font-weight:600;
+}
+
+/* Cards grid */
+.cards-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 1.5rem;
-    justify-items: start; /* ensures cards align left */
+    align-items: stretch;
 }
 </style>
 </head>
@@ -97,34 +125,50 @@ body{
 <div class="sidebar">
     <h2>Admin Panel</h2>
 
-    <a href="/dashboard/">Dashboard</a>
-    <a href="/seminar/">Create Seminar</a>
-    <a href="/feedback_list/">User Feedback</a>
-    <a href="/admin_list/">Admin</a>
-  <a href="{% url 'logout' %}">Logout</a>
+    <!-- ✅ Updated sidebar links -->
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'seminar' %}">Create Seminar</a>
+    <a href="{% url 'feedback_list' %}">User Feedback</a>
+    <a href="{% url 'admin_list' %}">Admin</a>
+    <a href="{% url 'logout' %}">Logout</a>
+    <a href="{% url 'seminar_list' %}">Seminar</a>
 </div>
 
 <div class="main">
     <div class="page-header">
-        <h1>Seminar Overview</h1>
-        <p>Total Seminars: {{ total_seminar }}</p>
+        <h1>Latest Seminar Overview</h1>
+        {% if seminar_data %}
+            <p><strong>Seminar:</strong> {{ seminar_data.seminar.topic }} |
+               <strong>Date:</strong> {{ seminar_data.seminar.date|date:"Y-m-d" }} |
+               <strong>Faculty:</strong> {{ seminar_data.seminar.faculty }} |
+               <strong>Led By:</strong> {{ seminar_data.seminar.led_by }}</p>
+        {% else %}
+            <p>No seminars available.</p>
+        {% endif %}
     </div>
 
-    <!-- Wrap cards in a grid -->
-<div class="cards-wrapper">
-    {% for data in seminar_data %}
-    <div class="card">
-        <h3>{{ data.seminar.topic }}</h3><br>
-        <p><strong>Faculty:</strong> {{ data.seminar.faculty }}</p>
-        <p><strong>Led By:</strong> {{ data.seminar.led_by }}</p>
-        <p><strong>Date:</strong> {{ data.seminar.date }}</p>
-        <p><strong>Time:</strong> {{ data.seminar.time }}</p>
-        <p><strong>Total Students Allowed:</strong> {{ data.seminar.total_students }}</p>
-        <p><strong>Submitted:</strong> {{ data.submitted }}/{{ data.seminar.total_students }}</p>
-        <p><strong>Remaining:</strong> {{ data.remaining }}</p>
+    {% if seminar_data %}
+    <div class="cards-wrapper">
+        <!-- Total Students -->
+        <div class="card">
+            <h3>Total Students</h3>
+            <p>{{ seminar_data.total_students }}</p>
+        </div>
+
+        <!-- Submitted Feedback -->
+        <div class="card">
+            <h3>Submitted Feedbacks</h3>
+            <p>{{ seminar_data.submitted }}</p>
+        </div>
+
+        <!-- Remaining Students -->
+        <div class="card">
+            <h3>Remaining Students</h3>
+            <p>{{ seminar_data.remaining }}</p>
+        </div>
     </div>
-    {% endfor %}
-</div></div>
+    {% endif %}
+</div>
 
 </body>
 </html>

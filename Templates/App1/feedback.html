@@ -10,22 +10,21 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 
 <style>
-/* ===== YOUR ORIGINAL CSS (UNCHANGED) ===== */
 :root {
-    --color-bg: #0f1419;
-    --color-surface: #1a2332;
-    --color-surface-hover: #232f42;
-    --color-border: rgba(255, 255, 255, 0.08);
-    --color-text: #f0f4f8;
-    --color-text-muted: #8b9eb5;
-    --color-accent: #3b82f6;
-    --color-accent-hover: #2563eb;
+    --color-bg: #f4f5fb;
+    --color-surface: #ffffff;
+    --color-surface-hover: #f3f4f6;
+    --color-border: rgba(15, 23, 42, 0.2);
+    --color-text: #020617;          /* darker main text */
+    --color-text-muted: #4b5563;    /* darker muted text */
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
     --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --radius-sm: 10px;
+    --shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
 }
 
-.feedback-page {
+body.feedback-page {
     font-family: 'DM Sans', sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
@@ -33,7 +32,7 @@
 }
 
 .feedback-header {
-    padding: 1.25rem 2rem;
+    padding: 1.1rem 2rem;
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
     position: sticky;
@@ -60,7 +59,7 @@
 .feedback-container {
     max-width: 720px;
     margin: 0 auto;
-    padding: 2.5rem 2rem;
+    padding: 2.2rem 2rem;
 }
 
 .feedback-card {
@@ -72,74 +71,127 @@
 }
 
 .feedback-progress {
-    margin-bottom: 2rem;
+    margin-bottom: 1.6rem;
 }
 
 .feedback-progress-bar {
-    height: 4px;
-    background: var(--color-border);
-    border-radius: 2px;
+    height: 5px;
+    background: rgba(15, 23, 42, 0.08);
+    border-radius: 999px;
     overflow: hidden;
 }
 
 .feedback-progress-fill {
     height: 100%;
     background: var(--color-accent);
-    border-radius: 2px;
+    border-radius: 999px;
     transition: width 0.3s ease;
 }
 
-.feedback-progress-text {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-}
-
 .feedback-question {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.2rem;
 }
 
 .feedback-question > label {
     display: block;
-    font-weight: 500;
+    font-weight: 600;
     font-size: 0.95rem;
     margin-bottom: 8px;
+    color: var(--color-text);
 }
 
 .options {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .options label {
     display: flex;
     align-items: center;
-    padding: 4px 8px;
-    background: var(--color-bg);
+    padding: 10px 12px;
+    background: #ffffff;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    color: var(--color-text);
+}
+
+.options label:hover {
+    background: var(--color-surface-hover);
 }
 
 .options input {
-    margin-right: 6px;
+    margin-right: 10px;
+    transform: scale(1.05);
 }
 
 .feedback-submit {
-    margin-top: 2rem;
-    padding-top: 1.5rem;
+    margin-top: 1.8rem;
+    padding-top: 1.2rem;
     border-top: 1px solid var(--color-border);
 }
 
 .feedback-submit .btn {
+    width: 100%;
     padding: 1rem 1.75rem;
     background: var(--color-accent);
     color: white;
     border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
+    border-radius: 999px;
+    font-weight: 700;
     cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.feedback-submit .btn:hover {
+    background: var(--color-accent-hover);
+}
+
+/* Seminar info block */
+.seminar-info {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+.seminar-info p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+.seminar-info strong {
+    color: var(--color-text);
+}
+.seminar-topic-line {
+    font-weight: 600;
+    color: var(--color-text);
+}
+.seminar-ledby {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+}
+
+/* Bigger, darker inputs */
+.big-input {
+    width: 100%;
+    padding: 14px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    color: var(--color-text);
+    font-size: 1rem;
+}
+.big-input::placeholder {
+    color: #9ca3af;
+}
+.big-input:focus {
+    outline: none;
+    border-color: rgba(37, 99, 235, 0.7);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
 }
 </style>
 </head>
@@ -147,145 +199,161 @@
 <body class="feedback-page">
 
 <header class="feedback-header">
-<div class="feedback-header-inner">
-<a href="#" class="feedback-logo">Seminar Feedback</a>
-<span class="feedback-progress-text" id="progressText">0 / 5 answered</span>
-</div>
+    <div class="feedback-header-inner">
+        <a href="#" class="feedback-logo">Seminar Feedback</a>
+        <!-- progress text removed as requested -->
+    </div>
 </header>
 
 <main class="feedback-container">
-<div class="feedback-card">
-{% if error %}
-<div style="color:red; margin-bottom:10px;">
-    {{ error }}
-</div>
-{% endif %}
+    <div class="feedback-card">
 
-{% if success %}
-<div style="color:green; margin-bottom:10px;">
-    {{ success }}
-</div>
-{% endif %}
-<form method="POST" id="feedbackForm">
-{% csrf_token %}
+        {% if error %}
+        <div style="color:#b91c1c; margin-bottom:10px; font-weight:600;">
+            {{ error }}
+        </div>
+        {% endif %}
 
-<!-- ===== NAME ===== -->
-<div class="feedback-question">
-<label>Your Name</label>
-<input type="text" name="student_name" required
-style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background:#0f1419; color:#f0f4f8;">
-</div>
+        {% if success %}
+        <div style="color:#166534; margin-bottom:10px; font-weight:600;">
+            {{ success }}
+        </div>
+        {% endif %}
 
-<!-- ===== EMAIL ===== -->
-<div class="feedback-question">
-<label>Your Email</label>
-<input type="email" name="student_email" required
-style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background:#0f1419; color:#f0f4f8;">
-</div>
+        <!-- Seminar details with faculty explicitly shown -->
+        <div class="seminar-info">
+            <p class="seminar-topic-line">
+                <strong>Seminar Topic:</strong> {{ seminar.topic }}
+            </p>
+            <p class="seminar-ledby">
+                <strong>Faculty:</strong> {{ seminar.faculty }}
+            </p>
+             <p class="seminar-ledby">
+                <strong>Led by:</strong> {{ seminar.led_by }}
+            </p>
+            <p>
+                <strong>Date:</strong> {{ seminar.date|date:"Y-m-d" }}
+            </p>
+            <p>
+                <strong>Time:</strong> {{ seminar.time }}
+            </p>
+        </div>
 
-<!-- ===== SEMINAR DETAILS (DISPLAY ONLY) ===== -->
-<div style="margin-bottom:20px; font-size:0.9rem; color:#8b9eb5;">
-<p><strong>Seminar Topic:</strong> {{ seminar.topic }}</p>
-<p><strong>Faculty:</strong> {{ seminar.faculty }}</p>
-<p><strong>Date:</strong> {{ seminar.date }}</p>
-<p><strong>Time:</strong> {{ seminar.time }}</p>
-</div>
+        <form method="POST" id="feedbackForm">
+            {% csrf_token %}
 
-<div class="feedback-progress">
-<div class="feedback-progress-bar">
-<div class="feedback-progress-fill" id="progressFill" style="width:0%"></div>
-</div>
-</div>
+            <!-- Name -->
+            <div class="feedback-question">
+                <label>Your Name</label>
+                <input
+                    type="text"
+                    name="student_name"
+                    required
+                    class="big-input"
+                    placeholder="Enter your full name"
+                >
+            </div>
 
-<!-- ===== QUESTIONS (REAL QUESTIONS ONLY) ===== -->
+            <!-- Email -->
+            <div class="feedback-question">
+                <label>Your Email</label>
+                <input
+                    type="email"
+                    name="student_email"
+                    required
+                    class="big-input"
+                    placeholder="you@example.com"
+                >
+            </div>
 
-<div class="feedback-question real-question">
-<label>1. How was the overall seminar?</label>
-<div class="options">
-<label><input type="radio" name="q1" value="Excellent" required> Excellent</label>
-<label><input type="radio" name="q1" value="Good"> Good</label>
-<label><input type="radio" name="q1" value="Average"> Average</label>
-<label><input type="radio" name="q1" value="Poor"> Poor</label>
-</div>
-</div>
+            <div class="feedback-progress">
+                <div class="feedback-progress-bar">
+                    <div class="feedback-progress-fill" id="progressFill" style="width:0%"></div>
+                </div>
+            </div>
 
-<div class="feedback-question real-question">
-<label>2. Was the faculty clear?</label>
-<div class="options">
-<label><input type="radio" name="q2" value="Very Clear" required> Very Clear</label>
-<label><input type="radio" name="q2" value="Clear"> Clear</label>
-<label><input type="radio" name="q2" value="Neutral"> Neutral</label>
-<label><input type="radio" name="q2" value="Not Clear"> Not Clear</label>
-</div>
-</div>
+            <!-- Questions unchanged -->
+            <div class="feedback-question real-question">
+                <label>1. How was the overall seminar?</label>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="Excellent" required> Excellent</label>
+                    <label><input type="radio" name="q1" value="Good"> Good</label>
+                    <label><input type="radio" name="q1" value="Average"> Average</label>
+                    <label><input type="radio" name="q1" value="Poor"> Poor</label>
+                </div>
+            </div>
 
-<div class="feedback-question real-question">
-<label>3. Was the content useful?</label>
-<div class="options">
-<label><input type="radio" name="q3" value="Very Useful" required> Very Useful</label>
-<label><input type="radio" name="q3" value="Useful"> Useful</label>
-<label><input type="radio" name="q3" value="Neutral"> Neutral</label>
-<label><input type="radio" name="q3" value="Not Useful"> Not Useful</label>
-</div>
-</div>
+            <div class="feedback-question real-question">
+                <label>2. Was the faculty clear?</label>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="Very Clear" required> Very Clear</label>
+                    <label><input type="radio" name="q2" value="Clear"> Clear</label>
+                    <label><input type="radio" name="q2" value="Neutral"> Neutral</label>
+                    <label><input type="radio" name="q2" value="Not Clear"> Not Clear</label>
+                </div>
+            </div>
 
-<div class="feedback-question real-question">
-<label>4. Was the session interactive?</label>
-<div class="options">
-<label><input type="radio" name="q4" value="Highly Interactive" required> Highly Interactive</label>
-<label><input type="radio" name="q4" value="Interactive"> Interactive</label>
-<label><input type="radio" name="q4" value="Less Interactive"> Less Interactive</label>
-<label><input type="radio" name="q4" value="Not Interactive"> Not Interactive</label>
-</div>
-</div>
+            <div class="feedback-question real-question">
+                <label>3. Was the content useful?</label>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="Very Useful" required> Very Useful</label>
+                    <label><input type="radio" name="q3" value="Useful"> Useful</label>
+                    <label><input type="radio" name="q3" value="Neutral"> Neutral</label>
+                    <label><input type="radio" name="q3" value="Not Useful"> Not Useful</label>
+                </div>
+            </div>
 
-<div class="feedback-question real-question">
-<label>5. Would you attend similar seminars again?</label>
-<div class="options">
-<label><input type="radio" name="q5" value="Yes" required> Yes</label>
-<label><input type="radio" name="q5" value="Maybe"> Maybe</label>
-<label><input type="radio" name="q5" value="No"> No</label>
-</div>
-</div>
+            <div class="feedback-question real-question">
+                <label>4. Was the session interactive?</label>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="Highly Interactive" required> Highly Interactive</label>
+                    <label><input type="radio" name="q4" value="Interactive"> Interactive</label>
+                    <label><input type="radio" name="q4" value="Less Interactive"> Less Interactive</label>
+                    <label><input type="radio" name="q4" value="Not Interactive"> Not Interactive</label>
+                </div>
+            </div>
 
-<div class="feedback-submit">
-<button type="submit" class="btn" id="submitBtn">
-Submit Feedback
-</button>
-</div>
+            <div class="feedback-question real-question">
+                <label>5. Would you attend similar seminars again?</label>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="Yes" required> Yes</label>
+                    <label><input type="radio" name="q5" value="Maybe"> Maybe</label>
+                    <label><input type="radio" name="q5" value="No"> No</label>
+                </div>
+            </div>
 
-</form>
-</div>
+            <div class="feedback-submit">
+                <button type="submit" class="btn" id="submitBtn">
+                    Submit Feedback
+                </button>
+            </div>
+        </form>
+    </div>
 </main>
 
 <script>
 (function () {
-const form = document.getElementById('feedbackForm');
-const progressFill = document.getElementById('progressFill');
-const progressText = document.getElementById('progressText');
+    const form = document.getElementById('feedbackForm');
+    const progressFill = document.getElementById('progressFill');
+    const questions = form.querySelectorAll('.real-question');
+    const total = questions.length;
 
-const questions = form.querySelectorAll('.real-question');
-const total = questions.length;
+    function updateProgress() {
+        let answered = 0;
+        questions.forEach(function (q) {
+            if (q.querySelector("input[type='radio']:checked")) {
+                answered++;
+            }
+        });
+        const pct = (answered / total) * 100;
+        progressFill.style.width = pct + '%';
+    }
 
-function updateProgress() {
-let answered = 0;
+    form.querySelectorAll("input[type='radio']").forEach(function (radio) {
+        radio.addEventListener("change", updateProgress);
+    });
 
-questions.forEach(function (q) {
-if (q.querySelector("input[type='radio']:checked")) {
-answered++;
-}
-});
-
-const pct = (answered / total) * 100;
-progressFill.style.width = pct + '%';
-progressText.textContent = answered + ' / ' + total + ' answered';
-}
-
-form.querySelectorAll("input[type='radio']").forEach(function(radio) {
-radio.addEventListener("change", updateProgress);
-});
-
-updateProgress();
+    updateProgress();
 })();
 </script>
 

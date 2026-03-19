@@ -21,7 +21,12 @@ class Seminar(models.Model):
     total_students = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     led_by = models.CharField(max_length=100,default='None')
-
+    created_by = models.ForeignKey(
+        Admin,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
     def __str__(self):
         return self.topic
 

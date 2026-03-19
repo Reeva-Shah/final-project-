@@ -1,10 +1,177 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Seminar Details{% endblock %}
+
+{% block content %}
+<section class="seminar-details">
+    <div class="seminar-card">
+        <div class="seminar-header">
+            <div>
+                <h2 class="seminar-title">Seminar Details</h2>
+                <p class="seminar-subtitle">Overview of this scheduled seminar.</p>
+            </div>
+            <a href="{% url 'view_seminar %}" class="btn-secondary">Back to list</a>
+        </div>
+
+        <div class="seminar-grid">
+            <div class="seminar-field">
+                <span class="label">Topic</span>
+                <span class="value">{{ seminar.topic }}</span>
+            </div>
+            <div class="seminar-field">
+                <span class="label">Faculty</span>
+                <span class="value">{{ seminar.faculty }}</span>
+            </div>
+            <div class="seminar-field">
+                <span class="label">Date</span>
+                <span class="value">{{ seminar.date|date:"Y-m-d" }}</span>
+            </div>
+            <div class="seminar-field">
+    <span class="label">Feedback Submitted</span>
+    <span class="value">{{ total_feedback }}</span>
+</div>
+
+<div class="seminar-field">
+    <span class="label">Unique Students</span>
+    <span class="value">{{ unique_students }}</span>
+</div>
+
+<div class="seminar-field">
+    <span class="label">Remaining Seats</span>
+    <span class="value">{{ remaining_seats }}</span>
+</div>
+            <div class="seminar-field">
+                <span class="label">Time</span>
+                <span class="value">{{ seminar.time }}</span>
+            </div>
+            <div class="seminar-field">
+                <span class="label">Total Students</span>
+                <span class="value">{{ seminar.total_students }}</span>
+            </div>
+            <div class="seminar-field">
+                <span class="label">Led By</span>
+                <span class="value">{{ seminar.led_by }}</span>
+            </div>
+            <div class="seminar-field">
+                <span class="label">Created By</span>
+                <span class="value">{{ seminar.created_by }}</span>
+            </div>
+        </div>
+
+
+</section>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.seminar-details {
+    margin-top:1rem;
+}
+
+.seminar-card {
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:1.5rem 1.6rem;
+    box-shadow:0 10px 25px rgba(15,23,42,0.08);
+    max-width:720px;
+}
+
+.seminar-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.25rem;
+}
+
+.seminar-title {
+    font-size:1.35rem;
+    color:#111827;
+}
+
+.seminar-subtitle {
+    font-size:0.9rem;
+    color:#6b7280;
+    margin-top:0.2rem;
+}
+
+.seminar-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:0.85rem 1.5rem;
+    margin-bottom:1.3rem;
+}
+
+.seminar-field {
+    display:flex;
+    flex-direction:column;
+    gap:0.2rem;
+}
+
+.seminar-field .label {
+    font-size:0.8rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:#9ca3af;
+}
+
+.seminar-field .value {
+    font-size:0.95rem;
+    color:#111827;
+}
+
+.seminar-actions {
+    display:flex;
+    gap:0.6rem;
+    flex-wrap:wrap;
+    margin-top:0.5rem;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0.55rem 1.1rem;
+    border-radius:999px;
+    font-size:0.85rem;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    border:1px solid transparent;
+}
+
+.btn-primary {
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#ffffff;
+}
+
+.btn-primary:hover {
+    background:#1d4ed8;
+    border-color:#1d4ed8;
+}
+
+.btn-secondary {
+    background:#ffffff;
+    border-color:#d1d5db;
+    color:#374151;
+}
+
+.btn-secondary:hover {
+    background:#f3f4f6;
+}
+
+.btn-danger {
+    background:#fee2e2;
+    border-color:#fecaca;
+    color:#b91c1c;
+}
+
+.btn-danger:hover {
+    background:#fecaca;
+}
+</style>
+{% endblock %}

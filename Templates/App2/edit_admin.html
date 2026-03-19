@@ -92,23 +92,26 @@
     padding:2rem 1rem;
 }
 
+/* white theme card */
 .admin-edit-card {
     width:100%;
     max-width:520px;
-    background:#0f172a;
-    border:1px solid #1f2937;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
     border-radius:14px;
     padding:1.75rem 1.5rem 1.9rem;
+    box-shadow:0 16px 36px rgba(15,23,42,0.10);
 }
 
 .admin-edit-title {
     font-size:1.35rem;
     margin-bottom:0.25rem;
+    color:#111827;
 }
 
 .admin-edit-subtitle {
     font-size:0.9rem;
-    color:#9ca3af;
+    color:#6b7280;
     margin-bottom:1.5rem;
 }
 
@@ -122,27 +125,27 @@
 .admin-edit-card label {
     font-size:0.9rem;
     font-weight:500;
-    color:#e5e7eb;
+    color:#374151;
 }
 
 .admin-edit-card .hint {
     font-size:0.8rem;
-    color:#9ca3af;
+    color:#6b7280;
     font-weight:400;
 }
 
 .admin-edit-card input {
     padding:0.55rem 0.7rem;
     border-radius:8px;
-    border:1px solid #374151;
-    background:#020617;
-    color:#e5e7eb;
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:#111827;
     font-size:0.9rem;
 }
 
 .admin-edit-card input[readonly] {
-    background:#020617;
-    opacity:0.8;
+    background:#f9fafb;
+    opacity:0.9;
 }
 
 .password-row {
@@ -157,22 +160,22 @@
 
 .toggle-password {
     border-radius:999px;
-    border:1px solid #4b5563;
+    border:1px solid #9ca3af;
     padding:0.35rem 0.7rem;
     font-size:0.8rem;
-    background:#020617;
-    color:#e5e7eb;
+    background:#ffffff;
+    color:#374151;
     cursor:pointer;
 }
 
 .toggle-password:hover {
-    background:#111827;
+    background:#e5e7eb;
 }
 
 .password-note {
     margin-top:0.2rem;
     font-size:0.8rem;
-    color:#9ca3af;
+    color:#6b7280;
 }
 
 .actions {
@@ -195,6 +198,7 @@
     cursor:pointer;
 }
 
+/* primary = blue */
 .btn-primary {
     border:none;
     background:#2563eb;
@@ -205,14 +209,15 @@
     background:#1d4ed8;
 }
 
+/* secondary = outlined gray */
 .btn-secondary {
-    border:1px solid #4b5563;
-    background:transparent;
-    color:#e5e7eb;
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:#374151;
 }
 
 .btn-secondary:hover {
-    background:#111827;
+    background:#f3f4f6;
 }
 </style>
 {% endblock %}

@@ -3,313 +3,225 @@
 {% block title %}View Admin{% endblock %}
 
 {% block content %}
-<section class="admin-view">
-    <div class="admin-view-header">
-        <div>
-            <h2 class="admin-view-title">Admin Details</h2>
-            <p class="admin-view-subtitle">Overview of account and associated seminars.</p>
+<section class="admin-edit">
+    <div class="admin-edit-card">
+        <h2 class="admin-edit-title">Admin Details</h2>
+        <p class="admin-edit-subtitle">
+            Overview of the selected admin and their seminars.
+        </p>
+
+        <!-- Admin Info -->
+        <div class="field">
+            <label>Email</label>
+            <input type="text" value="{{ admin.email }}" readonly>
         </div>
-        <a href="{% url 'admin_list' %}" class="btn btn-primary">Back to Admin List</a>
+
+        <div class="field">
+            <label>Role</label>
+            <input type="text" value="{{ admin.role }}" readonly>
+        </div>
+
+        <div class="field">
+            <label>Status</label>
+            <input type="text" value="{% if admin.is_active %}Active{% else %}Inactive{% endif %}" readonly>
+        </div>
+
+        <div class="field">
+            <label>Created At</label>
+            <input type="text" value="{{ admin.created_at|date:'Y-m-d H:i' }}" readonly>
+        </div>
+
+        <div class="field">
+            <label>Last Updated</label>
+            <input type="text" value="{{ admin.updated_at|date:'Y-m-d H:i' }}" readonly>
+        </div>
+
+        <div class="field">
+            <label>Total Seminars</label>
+            <input type="text" value="{{ total_seminars }}" readonly>
+        </div>
+
+        <!-- Seminars List -->
+        {% if seminars %}
+            <h3 class="admin-edit-title" style="margin-top:1.5rem;">Seminars Created</h3>
+
+            {% for seminar in seminars %}
+                <div class="seminar-card">
+                    <div class="field">
+                        <label>Topic</label>
+                        <input type="text" value="{{ seminar.topic }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>Faculty</label>
+                        <input type="text" value="{{ seminar.faculty }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>Led By</label>
+                        <input type="text" value="{{ seminar.led_by }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>Date</label>
+                        <input type="text" value="{{ seminar.date|date:'Y-m-d' }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>Time</label>
+                        <input type="text" value="{{ seminar.time }}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>Total Students</label>
+                        <input type="text" value="{{ seminar.total_students }}" readonly>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:0.75rem;">
+                No seminars created by this admin.
+            </p>
+        {% endif %}
+
+        <div class="actions">
+            <a href="{% url 'admin_list' %}" class="btn-secondary">← Back to Admin List</a>
+        </div>
     </div>
-
-    <div class="admin-layout">
-        <!-- Left: admin card -->
-        <div class="admin-card">
-            <h3 class="section-heading">Account information</h3>
-
-            <div class="info-row">
-                <span class="label">Email</span>
-                <span class="value">
-                    {{ admin.email }}
-                </span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Role</span>
-                <span class="value">
-                    {{ admin.role }}
-                </span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Status</span>
-                <span class="value">
-                    {% if admin.is_active %}
-                        <span class="badge badge-active">Active</span>
-                    {% else %}
-                        <span class="badge badge-inactive">Inactive</span>
-                    {% endif %}
-                </span>
-            </div>
-
-            <div class="info-row">
-                <span class="label">Password</span>
-                <span class="value password-wrapper">
-                    <input
-                        type="password"
-                        value="********"
-                        readonly
-                        id="passwordField"
-                    >
-                    <button type="button" class="btn-toggle" id="togglePassword">
-                        Show
-                    </button>
-                </span>
-            </div>
-        </div>
-
-<!--        &lt;!&ndash; Right: seminars card &ndash;&gt;-->
-<!--        <div class="admin-card">-->
-<!--            <h3 class="section-heading">-->
-<!--                Seminars created by-->
-<!--                <span class="highlight">{{ admin.email }}</span>-->
-<!--            </h3>-->
-
-<!--            {% if seminars %}-->
-<!--                <div class="seminars-header">-->
-<!--                    <span class="seminars-count">-->
-<!--                        {{ seminars|length }} seminar{{ seminars|length|pluralize }}-->
-<!--                    </span>-->
-<!--                </div>-->
-<!--                <ul class="seminars-list">-->
-<!--                    {% for s in seminars %}-->
-<!--                        <li class="seminar-item">-->
-<!--                            <div class="seminar-main">-->
-<!--                                <span class="seminar-topic">{{ s.topic }}</span>-->
-<!--                                <span class="seminar-meta">-->
-<!--                                    {{ s.faculty }} · {{ s.date }} {{ s.time }}-->
-<!--                                </span>-->
-<!--                            </div>-->
-<!--                            <span class="seminar-badge">-->
-<!--                                {{ s.total_students }} students-->
-<!--                            </span>-->
-<!--                        </li>-->
-<!--                    {% endfor %}-->
-<!--                </ul>-->
-<!--            {% else %}-->
-<!--                <p class="empty-message">No seminars created by this admin.</p>-->
-<!--            {% endif %}-->
-<!--        </div>-->
-<!--    </div>-->
 </section>
 {% endblock %}
 
 {% block extra_head %}
 <style>
-.admin-view {
-    margin-top: 1rem;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+.admin-edit {
+    display:flex;
+    justify-content:center;
+    padding:2rem 1rem;
+}
+/* white theme card */
+.admin-edit-card {
+    width:100%;
+    max-width:520px;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    padding:1.75rem 1.5rem 1.9rem;
+    box-shadow:0 16px 36px rgba(15,23,42,0.10);
+}
+.admin-edit-title {
+    font-size:1.35rem;
+    margin-bottom:0.25rem;
+    color:#111827;
+}
+.admin-edit-subtitle {
+    font-size:0.9rem;
+    color:#6b7280;
+    margin-bottom:1.5rem;
+}
+.admin-edit-card .field {
+    display:flex;
+    flex-direction:column;
+    gap:0.25rem;
+    margin-bottom:0.9rem;
+}
+.admin-edit-card label {
+    font-size:0.9rem;
+    font-weight:500;
+    color:#374151;
+}
+.admin-edit-card input {
+    padding:0.55rem 0.7rem;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:#111827;
+    font-size:0.9rem;
+}
+.admin-edit-card input[readonly] {
+    background:#f9fafb;
+    opacity:0.9;
+}
+.actions {
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    margin-top:1.2rem;
+}
+.btn-secondary {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0.55rem 1.1rem;
+    border-radius:999px;
+    font-size:0.9rem;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:#374151;
+}
+.btn-secondary:hover {
+    background:#f3f4f6;
 }
 
-.admin-view-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+/* make seminar cards smaller, topic as main focus */
+.seminar-card {
+    background:#f9fafb;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:0.75rem 0.9rem 0.85rem;
+    margin:0.75rem auto;
+    max-width:420px;          /* keeps each card compact */
+    display:flex;
+    flex-direction:column;
+    gap:0.45rem;
 }
 
-.admin-view-title {
-    font-size: 1.4rem;
-    margin: 0;
+/* first field = seminar topic: center + larger */
+.seminar-card .field:first-child label {
+    font-size:0.85rem;
+    font-weight:600;
+    text-align:center;
+    color:#111827;
+}
+.seminar-card .field:first-child input[readonly] {
+    font-size:1.05rem;
+    font-weight:600;
+    text-align:center;
+    background:#ffffff;
+    border-radius:999px;
+    padding:0.45rem 1rem;
+    border:1px solid #e5e7eb;
 }
 
-.admin-view-subtitle {
-    font-size: 0.9rem;
-    color: #9ca3af;
-    margin-top: 0.25rem;
+/* other details = small, compact rows */
+.seminar-card .field:not(:first-child) {
+    margin-bottom:0.25rem;
+    display:flex;
+    flex-direction:column;
+}
+.seminar-card .field:last-child {
+    margin-bottom:0;
+}
+.seminar-card .field:not(:first-child) label {
+    font-size:0.78rem;
+    color:#6b7280;
+}
+.seminar-card .field:not(:first-child) input[readonly] {
+    font-size:0.82rem;
+    padding:0.35rem 0.55rem;
+    border-radius:7px;
 }
 
-.admin-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
-    gap: 1.2rem;
-}
-
-@media (max-width: 800px) {
-    .admin-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-.admin-card {
-    background: #020617;
-    border: 1px solid #1f2937;
-    border-radius: 12px;
-    padding: 1.3rem 1.1rem 1.4rem;
-}
-
-.section-heading {
-    font-size: 1rem;
-    margin-bottom: 0.9rem;
-}
-
-.highlight {
-    color: #60a5fa;
-}
-
-.info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.45rem 0;
-    border-bottom: 1px solid #111827;
-}
-
-.info-row:last-of-type {
-    border-bottom: none;
-}
-
-.label {
-    font-size: 0.85rem;
-    color: #9ca3af;
-}
-
-.value {
-    font-size: 0.9rem;
-    color: #e5e7eb;
-}
-
-.password-wrapper {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.password-wrapper input[readonly] {
-    border: 1px solid #374151;
-    border-radius: 6px;
-    background: #020617;
-    color: #e5e7eb;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.85rem;
-    width: 6.5rem;
-}
-
-.btn-toggle {
-    border-radius: 999px;
-    border: 1px solid #4b5563;
-    background: transparent;
-    color: #e5e7eb;
-    font-size: 0.75rem;
-    padding: 0.15rem 0.55rem;
-    cursor: pointer;
-}
-
-.btn-toggle:hover {
-    background: #111827;
-}
-
-.badge-active,
-.badge-inactive {
-    padding: 0.18rem 0.55rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.badge-active {
-    background: #065f46;
-    color: #6ee7b7;
-}
-
-.badge-inactive {
-    background: #7f1d1d;
-    color: #fecaca;
-}
-
-.seminars-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.5rem;
-}
-
-.seminars-count {
-    font-size: 0.85rem;
-    color: #9ca3af;
-}
-
-.seminars-list {
-    list-style: none;
-    padding-left: 0;
-    margin: 0.3rem 0 0;
-}
-
-.seminar-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #111827;
-}
-
-.seminar-item:last-of-type {
-    border-bottom: none;
-}
-
-.seminar-main {
-    display: flex;
-    flex-direction: column;
-}
-
-.seminar-topic {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: #e5e7eb;
-}
-
-.seminar-meta {
-    font-size: 0.8rem;
-    color: #9ca3af;
-}
-
-.seminar-badge {
-    font-size: 0.75rem;
-    padding: 0.18rem 0.55rem;
-    border-radius: 999px;
-    background: #111827;
-    color: #e5e7eb;
-    white-space: nowrap;
-}
-
-.empty-message {
-    font-size: 0.9rem;
-    color: #9ca3af;
-    margin-top: 0.5rem;
-}
-
-.btn.btn-primary {
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    background: #2563eb;
-    color: #fff;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.btn.btn-primary:hover {
-    background: #1d4ed8;
+/* if you have many cards, center them in a row */
+.seminar-list,
+.seminars-wrapper {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.75rem;
+    justify-content:center;
 }
 </style>
 {% endblock %}
 
 {% block extra_script %}
 <script>
-(function () {
-    const passwordField = document.getElementById('passwordField');
-    const toggleBtn = document.getElementById('togglePassword');
-
-    if (!passwordField || !toggleBtn) return;
-
-    toggleBtn.addEventListener('click', function () {
-        const isHidden = passwordField.type === 'password';
-        passwordField.type = isHidden ? 'text' : 'password';
-        toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
-    });
-})();
+// no extra JS needed for view-only page, block kept for consistency
 </script>
 {% endblock %}

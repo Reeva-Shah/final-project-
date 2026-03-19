@@ -31,43 +31,38 @@ def login(request):
 
     return render(request, "login.html")
 
-def dashboard(req):
-    admin_id = req.session.get("admin_id")
-    if not admin_id:
-        return redirect("login")
 
-    try:
-        Admin.objects.get(id=admin_id, is_active=True)
-    except Admin.DoesNotExist:
-        return redirect("login")
 
-    seminars = Seminar.objects.all()
-    total_seminar = Seminar.objects.count()
-    seminar_data = []
+def dashboard(request):
+    # Get the latest seminar only
+    latest_seminar = Seminar.objects.order_by('-date').first()
 
-    for s in seminars:
-        submitted = Feedback.objects.filter(seminar=s).values('student_email').distinct().count()
-        remaining = s.total_students - submitted
+    if latest_seminar:
+        total_students = latest_seminar.total_students
+        submitted_count = Feedback.objects.filter(seminar=latest_seminar).count()
+        remaining_count = total_students - submitted_count
 
-        seminar_data.append({
-            'seminar': s,
-            'submitted': submitted,
-            'remaining': remaining,
-            'total_students': s.total_students,
-        })
+        seminar_data = {
+            'seminar': latest_seminar,
+            'submitted': submitted_count,
+            'remaining': remaining_count,
+            'total_students': total_students
+        }
+    else:
+        seminar_data = None
 
-    return render(req, 'APP2/dashboard.html', {
+    context = {
         'seminar_data': seminar_data,
-        'total_seminar': total_seminar
-    })
+        'total_seminar': Seminar.objects.count()
+    }
 
-
-
+    return render(request, 'App2/dashboard.html', context)
 def seminar(req):
 
     admin_id = req.session.get("admin_id")
     if not admin_id:
         return redirect("login")
+    admin = Admin.objects.get(id=admin_id)  # ✅ ADD THIS
 
     if req.method == "POST":
         topic = req.POST.get('topic')
@@ -83,12 +78,14 @@ def seminar(req):
             date=date,
             time=time,
             total_students=total_students,
-            led_by=led_by
+            led_by=led_by,
+            created_by = admin
+
         )
 
         return redirect('dashboard')
 
-    return render(req, 'APP2/seminar.html')
+    return render(req, 'App2/seminar.html')
 
 
 
@@ -203,15 +200,22 @@ def view_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
     if not current_admin_id:
         return redirect("login")
+
     try:
         admin = Admin.objects.get(id=admin_id)
     except Admin.DoesNotExist:
         return redirect("admin_list")
-    # seminars = Seminar.objects.filter(created_by=admin)
+
+    # FIXED indentation + added count
+    seminar= Seminar.objects.filter(created_by=admin)
+    total_seminars = seminar.count()
+
     return render(request, "APP2/view_admin.html", {
         "admin": admin,
-        # "seminars": seminars
+        "seminars": seminar,
+        "total_seminars": total_seminars
     })
+
 
 
 def logout(request):
@@ -246,5 +250,65 @@ def feedback_list(request):
         "feedbacks": feedbacks
     })
 
+def seminar_list(request):
+    if not request.session.get("admin_id"):
+        return redirect("login")
 
+    seminars = Seminar.objects.all()
 
+    return render(request, "APP2/seminar_list.html", {
+        "seminars": seminars
+    })
+
+def view_seminar(request, id):
+    if not request.session.get("admin_id"):
+        return redirect("login")
+
+    try:
+        seminar = Seminar.objects.get(id=id)
+    except Seminar.DoesNotExist:
+        return redirect('seminar_list')
+
+    # 🔥 Extra Data
+    feedbacks = Feedback.objects.filter(seminar=seminar)
+
+    total_feedback = feedbacks.count()
+    unique_students = feedbacks.values('student_email').distinct().count()
+    remaining_seats = seminar.total_students - unique_students
+
+    return render(request, "APP2/view_seminar.html", {
+        "seminar": seminar,
+        "feedbacks": feedbacks,
+        "total_feedback": total_feedback,
+        "unique_students": unique_students,
+        "remaining_seats": remaining_seats
+    })
+def edit_seminar(request, id):
+    try:
+        seminar = Seminar.objects.get(id=id)
+    except Seminar.DoesNotExist:
+        return redirect('seminar_list')
+
+    if request.method == "POST":
+        seminar.topic = request.POST.get("topic")
+        seminar.faculty = request.POST.get("faculty")
+        seminar.date = request.POST.get("date")
+        seminar.time = request.POST.get("time")
+        seminar.total_students = request.POST.get("total_students")
+        seminar.led_by = request.POST.get("led_by")
+
+        seminar.save()
+        return redirect('seminar_list')
+
+    return render(request, "APP2/edit_seminar.html", {
+        "seminar": seminar
+    })
+def delete_seminar(request, id):
+    if request.method == "POST":
+        try:
+            seminar = Seminar.objects.get(id=id)
+            seminar.delete()
+        except Seminar.DoesNotExist:
+            pass
+
+    return redirect('seminar_list')

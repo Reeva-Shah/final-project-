@@ -3,321 +3,137 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <title>{% block title %}Admin Panel{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login · Seminar Feedback</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --bg: #0f1419;
-            --surface: #111827;
-            --surface-alt: #1f2933;
-            --border: rgba(148, 163, 184, 0.25);
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --text: #e5e7eb;
-            --muted: #9ca3af;
-            --error: #ef4444;
-            --radius: 12px;
-            --radius-sm: 8px;
-            --shadow: 0 22px 46px rgba(15, 23, 42, 0.7);
+            /* switched to light / white theme */
+            --bg:#f3f4f8;
+            --sidebar:#ffffff;
+            --surface:#ffffff;
+            --border:rgba(15,23,42,0.12);
+            --accent:#2563eb;
+            --accent-strong:#1d4ed8;
+            --text:#111827;
+            --muted:#6b7280;
+            --radius:16px;
+            --shadow:0 16px 36px rgba(15,23,42,0.10);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at top, #1f2933 0, #020617 60%);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:'DM Sans',sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            display:flex;
+            min-height:100vh;
         }
 
-        .auth-shell {
-            width: 100%;
-            max-width: 420px;
-            background: linear-gradient(145deg, rgba(148, 163, 184, 0.18), rgba(15, 23, 42, 0.95));
-            border-radius: 24px;
-            padding: 1px;
-            box-shadow: var(--shadow);
+        /* Sidebar */
+        .sidebar{
+            width:240px;
+            background:var(--sidebar);
+            min-height:100vh;
+            padding:1.5rem 1rem;
+            border-right:1px solid var(--border);
+            position:fixed;
+            top:0;
+            left:0;
+        }
+        .sidebar h2{
+            font-size:1.2rem;
+            margin-bottom:2rem;
+            color:var(--text);
+        }
+        .sidebar a{
+            display:block;
+            padding:0.7rem 1rem;
+            margin-bottom:0.6rem;
+            border-radius:10px;
+            text-decoration:none;
+            color:var(--muted);
+            font-size:0.9rem;
+            transition:0.2s;
+        }
+        .sidebar a:hover{
+            background:rgba(37,99,235,0.08);
+            color:var(--accent-strong);
         }
 
-        .auth-card {
-            background: radial-gradient(circle at top left, #1f2933, #020617);
-            border-radius: 23px;
-            padding: 2.2rem 2rem 2.4rem;
-            border: 1px solid rgba(15, 23, 42, 0.9);
+        /* Main content */
+        .main{
+            flex:1;
+            padding:2rem;
+            margin-left:240px; /* space for sidebar */
         }
 
-        .auth-header {
-            margin-bottom: 1.8rem;
+        .page-header{margin-bottom:2rem;}
+        .page-header h1{font-size:1.4rem;}
+
+        .card{
+            background:var(--surface);
+            padding:1.8rem;
+            border-radius:var(--radius);
+            border:1px solid var(--border);
+            box-shadow:var(--shadow);
+            margin-bottom:1.5rem;
         }
 
-        .auth-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            margin-bottom: 0.25rem;
+        /* Optional: Navbar on top of main content */
+        .navbar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:1rem 2rem;
+            background:#ffffff;
+            border-bottom:1px solid var(--border);
+            position:sticky;
+            top:0;
+            z-index:10;
+            margin-left:-2rem;
+            margin-right:-2rem;
         }
-
-        .auth-subtitle {
-            font-size: 0.9rem;
-            color: var(--muted);
+        .navbar h2{
+            font-size:1.25rem;
+            letter-spacing:-0.03em;
+            color:var(--text);
         }
-
-        .auth-subtitle span {
-            color: var(--accent);
-            font-weight: 500;
+        .navbar a{
+            color:var(--muted);
+            text-decoration:none;
+            font-size:0.9rem;
+            border-radius:999px;
+            padding:0.4rem 0.9rem;
+            border:1px solid rgba(148,163,184,0.7);
+            transition: background 0.18s, border-color 0.18s, color 0.18s;
         }
-
-        .auth-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1.1rem;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.45rem;
-        }
-
-        .field label {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--muted);
-        }
-
-        .field-input {
-            position: relative;
-        }
-
-        .field-input input {
-            width: 100%;
-            padding: 0.85rem 0.9rem;
-            padding-right: 2.5rem;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.9);
-            color: var(--text);
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-        }
-
-        .field-input input::placeholder {
-            color: rgba(148, 163, 184, 0.7);
-        }
-
-        .field-input input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
-            background: rgba(15, 23, 42, 1);
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 0.6rem;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: transparent;
-            color: var(--muted);
-            font-size: 0.75rem;
-            cursor: pointer;
-            padding: 0.2rem 0.45rem;
-            border-radius: 999px;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        .toggle-password:hover {
-            background: rgba(148, 163, 184, 0.12);
-            color: var(--text);
-        }
-
-        .auth-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 0.3rem;
-            margin-bottom: 0.4rem;
-        }
-
-        .remember {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.8rem;
-            color: var(--muted);
-            cursor: pointer;
-        }
-
-        .remember input {
-            width: 14px;
-            height: 14px;
-            accent-color: var(--accent);
-        }
-
-        .forgot-link {
-            font-size: 0.8rem;
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        .forgot-link:hover {
-            color: var(--accent-hover);
-        }
-
-        .error-box {
-            margin-top: 0.3rem;
-            margin-bottom: 0.4rem;
-            padding: 0.6rem 0.75rem;
-            border-radius: 8px;
-            background: rgba(248, 113, 113, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.7);
-            color: #fecaca;
-            font-size: 0.8rem;
-        }
-
-        .auth-button {
-            margin-top: 0.6rem;
-        }
-
-        .auth-button button {
-            width: 100%;
-            padding: 0.9rem 1.1rem;
-            border-radius: 999px;
-            border: none;
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-            color: white;
-            font-size: 0.95rem;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.35);
-            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease, opacity 0.1s;
-        }
-
-        .auth-button button:hover:not(:disabled) {
-            filter: brightness(1.05);
-            transform: translateY(-1px);
-            box-shadow: 0 18px 40px rgba(37, 99, 235, 0.4);
-        }
-
-        .auth-button button:active:not(:disabled) {
-            transform: translateY(0);
-            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
-        }
-
-        .auth-button button:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .auth-footer {
-            margin-top: 1.4rem;
-            text-align: center;
-            font-size: 0.78rem;
-            color: rgba(148, 163, 184, 0.8);
+        .navbar a:hover{
+            background:rgba(37,99,235,0.08);
+            border-color:var(--accent-strong);
+            color:var(--accent-strong);
         }
     </style>
+
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
-<div class="auth-shell">
-    <div class="auth-card">
-        <header class="auth-header">
-            <h2 class="auth-title">Admin Login</h2>
-            <p class="auth-subtitle">
-                Secure access to the <span>Seminar Feedback</span> admin panel.
-            </p>
-        </header>
-
-        <form method="POST" action="" class="auth-form" id="loginForm">
-            {% csrf_token %}
-
-            {% if error %}
-            <div class="error-box">
-                {{ error }}
-            </div>
-            {% endif %}
-
-            <div class="field">
-                <label for="id_username">Username</label>
-                <div class="field-input">
-                    <input
-                        type="email"
-                        id="id_username"
-                        name="email"
-                        placeholder="Enter your admin email"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
-            </div>
-
-            <div class="field">
-                <label for="id_password">Password</label>
-                <div class="field-input">
-                    <input
-                        type="password"
-                        id="id_password"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
-                    <button type="button" class="toggle-password" id="togglePassword">Show</button>
-                </div>
-            </div>
-
-            <div class="auth-meta">
-                <label class="remember">
-                    <input type="checkbox" name="remember_me">
-                    <span>Remember this device</span>
-                </label>
-                <a href="#" class="forgot-link">Forgot password?</a>
-            </div>
-
-        <div class="auth-button" style="display: flex; gap: 0.6rem;">
-    <button type="submit" id="submitBtn">Sign in</button>
-
-</div>
-        </form>
-
-        <div class="auth-footer">
-            © {{ year|default:2026 }} Seminar Feedback · Admin
-        </div>
+    <div class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="/dashboard/">Dashboard</a>
+        <a href="/seminar/">Create Seminar</a>
+        <a href="/feedback_list/">User Feedback</a>
+        <a href="/admin_list/">Admin</a>
+        <a href="/logout/">Logout</a>
     </div>
-</div>
 
-<script>
-    (function () {
-        const form = document.getElementById('loginForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const togglePassword = document.getElementById('togglePassword');
-        const passwordInput = document.getElementById('id_password');
+    <div class="main">
+        {% block content %}{% endblock %}
+    </div>
 
-        if (togglePassword && passwordInput) {
-            togglePassword.addEventListener('click', function () {
-                const isHidden = passwordInput.type === 'password';
-                passwordInput.type = isHidden ? 'text' : 'password';
-                togglePassword.textContent = isHidden ? 'Hide' : 'Show';
-            });
-        }
-
-        if (form && submitBtn) {
-            form.addEventListener('submit', function () {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Signing in...';
-            });
-        }
-    })();
-</script>
+    {% block extra_script %}{% endblock %}
 </body>
 </html>

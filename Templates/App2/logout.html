@@ -10,19 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg: #0f1419;
-    --surface: #111827;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --error: #ef4444;
-    --text: #e5e7eb;
+    /* switched to light / white theme */
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --error: #b91c1c;
+    --text: #111827;
     --radius: 12px;
-    --shadow: 0 22px 46px rgba(15,23,42,0.7);
+    --shadow: 0 18px 40px rgba(15,23,42,0.12);
 }
 
 body {
     font-family: 'DM Sans', sans-serif;
-    background: radial-gradient(circle at top,#1f2933 0,#020617 60%);
+    background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
@@ -34,29 +35,30 @@ body {
 .auth-shell {
     width: 100%;
     max-width: 420px;
-    background: linear-gradient(145deg, rgba(148,163,184,0.18), rgba(15,23,42,0.95));
+    background: #e5e7eb;
     border-radius: 24px;
     padding: 1px;
     box-shadow: var(--shadow);
 }
 
 .auth-card {
-    background: radial-gradient(circle at top left, #1f2933, #020617);
+    background: var(--surface);
     border-radius: 23px;
     padding: 2rem;
     text-align: center;
-    border: 1px solid rgba(15,23,42,0.9);
+    border: 1px solid #e5e7eb;
 }
 
 .auth-title {
     font-size: 1.5rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
+    color: var(--text);
 }
 
 .auth-subtitle {
     font-size: 1rem;
-    color: var(--text);
+    color: #4b5563;
     margin-bottom: 2rem;
 }
 
@@ -89,31 +91,31 @@ body {
 .logout-btn {
     background: var(--error);
     color: #fff;
-    box-shadow: 0 16px 32px rgba(239,68,68,0.35);
+    box-shadow: 0 12px 26px rgba(185,28,28,0.25);
 }
 
 .logout-btn:hover {
     filter: brightness(1.05);
     transform: translateY(-1px);
-    box-shadow: 0 18px 40px rgba(239,68,68,0.4);
+    box-shadow: 0 16px 34px rgba(185,28,28,0.3);
 }
 
 .cancel-btn {
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 16px 32px rgba(59,130,246,0.35);
+    box-shadow: 0 12px 26px rgba(37,99,235,0.25);
 }
 
 .cancel-btn:hover {
     filter: brightness(1.05);
     transform: translateY(-1px);
-    box-shadow: 0 18px 40px rgba(59,130,246,0.4);
+    box-shadow: 0 16px 34px rgba(37,99,235,0.3);
 }
 
 .auth-footer {
     margin-top: 1.5rem;
     font-size: 0.78rem;
-    color: rgba(148,163,184,0.8);
+    color: #6b7280;
 }
 
 /* Responsive */
@@ -131,10 +133,10 @@ body {
         </p>
 
         <!-- Buttons -->
-        <form method="POST" action="{% url 'logout' %}" class="button-group">
+        <form method="POST" action="logout" class="button-group">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Logout</button>
-            <a href="{% url 'dashboard' %}" class="cancel-btn">Cancel</a>
+            <a href="/dashboard/" class="cancel-btn">Cancel</a>
         </form>
 
         <div class="auth-footer">
