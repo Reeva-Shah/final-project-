@@ -124,12 +124,13 @@
 <body>
     <div class="sidebar">
         <h2>Admin Panel</h2>
-        <a href="/dashboard/">Dashboard</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
         <a href="{% url 'seminar' %}">Create Seminar</a>
         <a href="{% url 'feedback_list' %}">User Feedback</a>
         <a href="{% url 'admin_list' %}">Admin</a>
+        <a href="{% url 'seminar_list' %}">Seminar list</a>
         <a href="{% url 'logout' %}">Logout</a>
-        <a href="{% url 'seminar_list' %}">Seminar_list</a>
+
     </div>
 
     <div class="main">

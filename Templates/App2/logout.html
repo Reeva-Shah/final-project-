@@ -133,10 +133,10 @@ body {
         </p>
 
         <!-- Buttons -->
-        <form method="POST" action="logout" class="button-group">
+        <form method="POST" action="{% url 'logout' %}" class="button-group">
             {% csrf_token %}
             <button type="submit" class="logout-btn">Logout</button>
-            <a href="/dashboard/" class="cancel-btn">Cancel</a>
+            <a href="{% url 'dashboard' %}" class="cancel-btn">Cancel</a>
         </form>
 
         <div class="auth-footer">

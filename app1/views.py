@@ -5,12 +5,12 @@ from app2.models import Seminar
 from django.shortcuts import get_object_or_404
 
 def root_redirect(request):
-    # Redirect root to the latest seminar feedback form
+
     latest_seminar = Seminar.objects.order_by('-date').first()
     if latest_seminar:
         return redirect('feedback', seminar_id=latest_seminar.id)
     else:
-        return redirect('dashboard')  # fallback if no seminars exist
+        return redirect('dashboard')
 
 
 def feedback(request, seminar_id):

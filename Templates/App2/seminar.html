@@ -1,14 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Create Seminar · Admin</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html' %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
+{% block extra_head %}
     <style>
         :root {
             --bg: #f3f4f8;
@@ -37,80 +30,9 @@
             min-height: 100vh;
         }
 
-        /* Sidebar */
-        .sidebar {
-            width: 240px;
-            background: var(--sidebar);
-            min-height: 100vh;
-            padding: 2rem 1rem;
-            border-right: 1px solid var(--border);
-        }
 
-        .sidebar h2 {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            letter-spacing: -0.02em;
-            color: var(--text);
-        }
 
-        .sidebar a {
-            display: block;
-            padding: 0.7rem 1rem;
-            margin-bottom: 0.6rem;
-            border-radius: 10px;
-            text-decoration: none;
-            color: var(--muted);
-            font-size: 0.9rem;
-            transition: background 0.2s, color 0.2s;
-        }
 
-        .sidebar a:hover {
-            background: var(--accent-soft);
-            color: var(--accent-strong);
-        }
-
-        /* Main content */
-        .main {
-            flex: 1;
-            padding: 20px 24px;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        .navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem 2rem;
-            background: #ffffff;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .navbar h2 {
-            font-size: 1.25rem;
-            letter-spacing: -0.03em;
-            color: var(--text);
-        }
-
-        .navbar a {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            border-radius: 999px;
-            padding: 0.4rem 0.9rem;
-            border: 1px solid rgba(148, 163, 184, 0.6);
-            transition: background 0.18s, border-color 0.18s, color 0.18s;
-        }
-
-        .navbar a:hover {
-            background: var(--accent-soft);
-            border-color: var(--accent-strong);
-            color: var(--accent-strong);
-        }
 
         .page-shell {
             max-width: 100%;
@@ -264,23 +186,11 @@
 
 }
     </style>
-</head>
-<body>
+{% endblock %}
 
-<!-- Sidebar -->
-<div class="sidebar">
-    <h2>Admin Panel</h2>
-    <a href="/dashboard/">Dashboard</a>
-    <a href="{% url 'seminar' %}">Create Seminar</a>
-    <a href="{% url 'feedback_list' %}">User Feedback</a>
-    <a href="{% url 'admin_list' %}">Admin</a>
-    <a href="{% url 'logout' %}">Logout</a>
-    <a href="{% url 'seminar_list' %}">Seminar_list</a>
 
-</div>
+{% block content %}
 
-<!-- Main content -->
-<div class="main">
 
     <div class="navbar">
         <h2>Create New Seminar</h2>
@@ -291,7 +201,7 @@
                 <h2 class="card-title">Seminar details</h2>
                 <p class="card-subtitle">Basic information about the seminar and capacity.</p>
 
-                {% block content %}
+
                 <form method="POST" id="createSeminarForm">
                     {% csrf_token %}
 
@@ -367,11 +277,10 @@
                         <button type="button" class="secondary-btn" id="resetBtn">Reset form</button>
                     </div>
                 </form>
-                {% endblock %}
+
             </div>
         </div>
-    </div>
-</div>
+{% endblock %}
 
 {% block extra_script %}
 <script>
@@ -446,5 +355,3 @@
 })();
 </script>
 {% endblock %}
-</body>
-</html>

@@ -34,7 +34,8 @@ def login(request):
 
 
 def dashboard(request):
-    # Get the latest seminar only
+    if not request.session.get("admin_id"):
+        return redirect("login")
     latest_seminar = Seminar.objects.order_by('-date').first()
 
     if latest_seminar:
@@ -62,7 +63,7 @@ def seminar(req):
     admin_id = req.session.get("admin_id")
     if not admin_id:
         return redirect("login")
-    admin = Admin.objects.get(id=admin_id)  # ✅ ADD THIS
+    admin = Admin.objects.get(id=admin_id)
 
     if req.method == "POST":
         topic = req.POST.get('topic')
