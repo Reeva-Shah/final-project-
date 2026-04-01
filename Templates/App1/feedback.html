@@ -174,6 +174,44 @@ body.feedback-page {
     color: var(--color-text-muted);
     margin-top: 4px;
 }
+.seminar-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 6px 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+
+.seminar-row span {
+    display: inline-block;
+}
+
+.seminar-row strong {
+    color: var(--color-text);
+}
+.seminar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2 equal columns */
+    gap: 6px 20px;
+    align-items: center;
+}
+
+.seminar-grid p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+
+.seminar-grid strong {
+    color: var(--color-text);
+}
+
+/* right side alignment */
+.right-col {
+    text-align: right;
+}
 
 /* Bigger, darker inputs */
 .big-input {
@@ -221,24 +259,20 @@ body.feedback-page {
         {% endif %}
 
         <!-- Seminar details with faculty explicitly shown -->
-        <div class="seminar-info">
-            <p class="seminar-topic-line">
-                <strong>Seminar Topic:</strong> {{ seminar.topic }}
-            </p>
-            <p class="seminar-ledby">
-                <strong>Faculty:</strong> {{ seminar.faculty }}
-            </p>
-             <p class="seminar-ledby">
-                <strong>Led by:</strong> {{ seminar.led_by }}
-            </p>
-            <p>
-                <strong>Date:</strong> {{ seminar.date|date:"Y-m-d" }}
-            </p>
-            <p>
-                <strong>Time:</strong> {{ seminar.time }}
-            </p>
-        </div>
+     <div class="seminar-info">
+    <div class="seminar-grid">
 
+        <p><strong>Topic:</strong> {{ seminar.topic }}</p>
+        <p><strong>Faculty:</strong> {{ seminar.faculty }}</p>
+
+        <p><strong>Led by:</strong> {{ seminar.led_by }}</p>
+        <p>
+            <strong>Date & Time:</strong>
+            {{ seminar.date|date:"Y-m-d" }} | {{ seminar.time }}
+        </p>
+
+    </div>
+</div>
         <form method="POST" id="feedbackForm">
             {% csrf_token %}
 
@@ -331,6 +365,7 @@ body.feedback-page {
     </div>
 </main>
 
+
 <script>
 (function () {
     const form = document.getElementById('feedbackForm');
@@ -340,13 +375,22 @@ body.feedback-page {
 
     function updateProgress() {
         let answered = 0;
+
         questions.forEach(function (q) {
             if (q.querySelector("input[type='radio']:checked")) {
                 answered++;
             }
         });
+
         const pct = (answered / total) * 100;
         progressFill.style.width = pct + '%';
+
+        // ✅ Change color when complete
+        if (answered === total) {
+            progressFill.style.background = "#16a34a"; // green
+        } else {
+            progressFill.style.background = "var(--color-accent)"; // blue
+        }
     }
 
     form.querySelectorAll("input[type='radio']").forEach(function (radio) {
@@ -355,6 +399,7 @@ body.feedback-page {
 
     updateProgress();
 })();
+
 </script>
 
 </body>

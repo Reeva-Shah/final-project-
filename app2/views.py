@@ -8,6 +8,7 @@ from app1.models import *
 
 
 
+
 def login(request):
     if request.method == "POST":
         email = request.POST.get("email")
@@ -15,6 +16,11 @@ def login(request):
 
         try:
             admin = Admin.objects.get(email=email)
+
+            if not admin.is_active:
+                return render(request, "login.html", {
+                    "error": "Your account is deactivated. Contact admin."
+                })
 
             if check_password(password, admin.password):
                 request.session['admin_id'] = admin.id
@@ -36,6 +42,7 @@ def login(request):
 def dashboard(request):
     if not request.session.get("admin_id"):
         return redirect("login")
+
     latest_seminar = Seminar.objects.order_by('-date').first()
 
     if latest_seminar:
@@ -52,12 +59,22 @@ def dashboard(request):
     else:
         seminar_data = None
 
+    # ✅ ADD THESE TWO LINES
+    latest_feedbacks = Feedback.objects.select_related('seminar').order_by('-id')[:5]
+    latest_seminars = Seminar.objects.order_by('-date')[:5]
+
     context = {
         'seminar_data': seminar_data,
-        'total_seminar': Seminar.objects.count()
+        'total_seminar': Seminar.objects.count(),
+
+        # ✅ ADD THESE TO CONTEXT
+        'latest_feedbacks': latest_feedbacks,
+        'latest_seminars': latest_seminars
     }
 
     return render(request, 'App2/dashboard.html', context)
+
+
 def seminar(req):
 
     admin_id = req.session.get("admin_id")
@@ -110,6 +127,8 @@ def admin_list(request):
         "current_admin": current_admin
     })
 
+
+
 def add_admin(request):
     admin_id = request.session.get("admin_id")
     if not admin_id:
@@ -133,19 +152,22 @@ def edit_admin(request, admin_id):
     admin = Admin.objects.get(id=admin_id)
 
     if request.method == "POST":
-
         admin.email = request.POST.get("email")
 
+        # ✅ ONLY change status
+        is_active = request.POST.get("is_active")
+        admin.is_active = True if is_active == "True" else False
+
         new_password = request.POST.get("password")
-
-        if new_password and new_password.strip() != "":
+        if new_password and new_password.strip():
             admin.password = make_password(new_password)
-        admin.save()
-        return redirect("admin_list")  # change to your URL name if different
 
-    return render(request, "edit_admin.html", {
-        "admin": admin
-    })
+        admin.save()
+        return redirect("admin_list")
+
+    return render(request, "edit_admin.html", {"admin": admin})
+
+
 
 def delete_admin(request, admin_id):
     if request.method == "POST":
@@ -160,6 +182,8 @@ def delete_admin(request, admin_id):
         except Admin.DoesNotExist:
             pass
     return redirect("admin_list")
+
+
 
 
 def deactivate_admin(request, admin_id):
@@ -183,6 +207,9 @@ def deactivate_admin(request, admin_id):
 
     return redirect("admin_list")
 
+
+
+
 def activate_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
     if not current_admin_id:
@@ -196,6 +223,8 @@ def activate_admin(request, admin_id):
         pass
 
     return redirect("admin_list")
+
+
 
 def view_admin(request, admin_id):
     current_admin_id = request.session.get("admin_id")
@@ -269,8 +298,6 @@ def view_seminar(request, id):
         seminar = Seminar.objects.get(id=id)
     except Seminar.DoesNotExist:
         return redirect('seminar_list')
-
-    # 🔥 Extra Data
     feedbacks = Feedback.objects.filter(seminar=seminar)
 
     total_feedback = feedbacks.count()
@@ -284,6 +311,9 @@ def view_seminar(request, id):
         "unique_students": unique_students,
         "remaining_seats": remaining_seats
     })
+
+
+
 def edit_seminar(request, id):
     try:
         seminar = Seminar.objects.get(id=id)
@@ -293,8 +323,15 @@ def edit_seminar(request, id):
     if request.method == "POST":
         seminar.topic = request.POST.get("topic")
         seminar.faculty = request.POST.get("faculty")
-        seminar.date = request.POST.get("date")
-        seminar.time = request.POST.get("time")
+
+        # ✅ Combined datetime field
+        datetime_input = request.POST.get("datetime")
+
+        if datetime_input:
+            dt = datetime.strptime(datetime_input, "%Y-%m-%dT%H:%M")
+            seminar.date = dt.date()
+            seminar.time = dt.time()
+
         seminar.total_students = request.POST.get("total_students")
         seminar.led_by = request.POST.get("led_by")
 
@@ -304,12 +341,14 @@ def edit_seminar(request, id):
     return render(request, "APP2/edit_seminar.html", {
         "seminar": seminar
     })
+
 def delete_seminar(request, id):
     if request.method == "POST":
         try:
             seminar = Seminar.objects.get(id=id)
             seminar.delete()
+            messages.success(request, "Seminar deleted successfully.")
         except Seminar.DoesNotExist:
-            pass
+            messages.error(request, "Seminar not found.")
 
     return redirect('seminar_list')

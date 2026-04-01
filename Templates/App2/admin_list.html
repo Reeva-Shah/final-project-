@@ -44,7 +44,7 @@
             type="search"
             id="adminSearch"
             class="admin-search"
-            placeholder="Search by email or role…"
+            placeholder="Search by email …"
         >
         <span class="admin-count">
             Total: {{ admins|length }} admin{{ admins|length|pluralize }}
@@ -52,6 +52,9 @@
     </div>
 
     <div class="admin-table-wrap">
+        <form id="deleteForm" method="POST" style="display:none;">
+    {% csrf_token %}
+</form>
         <table class="admin-table" id="adminTable">
             <thead>
                 <tr>
@@ -70,36 +73,23 @@
                     <td>
                         <span class="badge badge-role">{{ admin.role }}</span>
                     </td>
-                    <td>
-                        {% if admin.is_active %}
-                            <span class="badge badge-active">Active</span>
-                            <a href="{% url 'deactivate_admin' admin.id %}"
-                               class="link-small link-danger">
-                                Deactivate
-                            </a>
-                        {% else %}
-                            <span class="badge badge-inactive">Inactive</span>
-                            <a href="{% url 'activate_admin' admin.id %}"
-                               class="link-small"
-                               style="margin-left: 0.5rem; color:#16a34a;">
-                                Activate
-                            </a>
-                        {% endif %}
-                    </td>
+                   <td>
+    {% if admin.is_active %}
+        <span class="badge badge-active">Active</span>
+    {% else %}
+        <span class="badge badge-inactive">Inactive</span>
+    {% endif %}
+</td>
                     <td class="admin-actions">
                         <a href="{% url 'edit_admin' admin.id %}" class="link-small">Edit</a>
                         <span class="divider">·</span>
-                        <form action="{% url 'delete_admin' admin.id %}"
-                              method="POST"
-                              style="display:inline;">
-                            {% csrf_token %}
-                            <button type="submit"
-                                    class="link-small link-danger"
-                                    style="background:none;border:none;cursor:pointer;"
-                                    onclick="return confirm('Are you sure you want to permanently delete this admin?');">
-                                Delete
-                            </button>
-                        </form>
+                      <button type="button"
+        class="link-small link-danger delete-btn"
+        data-id="{{ admin.id }}"
+        data-name="{{ admin.email }}"
+        style="background:none;border:none;cursor:pointer;">
+    Delete
+</button>
                         <span class="divider">·</span>
                         <a href="{% url 'view_admin' admin.id %}" class="link-small">View</a>
                     </td>
@@ -112,10 +102,25 @@
                     </td>
                 </tr>
             {% endfor %}
+            <tr id="noResultRow" style="display:none;">
+    <td colspan="5" class="admin-empty">
+        No result found for your search.
+    </td>
+</tr>
             </tbody>
         </table>
     </div>
 </section>
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <p id="deleteText"></p>
+
+        <div class="modal-actions">
+            <button id="confirmDelete" class="btn-danger">Yes, Delete</button>
+            <button id="cancelDelete" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_head %}
@@ -261,29 +266,86 @@
 }
 .admin-empty a { color:#2563eb; text-decoration:none; }
 .admin-empty a:hover { text-decoration:underline; }
+    .modal {
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.4);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.modal-content {
+    background:#fff;
+    padding:1.5rem;
+    border-radius:12px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal-actions {
+    margin-top:1rem;
+    display:flex;
+    justify-content:center;
+    gap:0.8rem;
+}
+
+.btn-danger {
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn-secondary {
+    background:#e5e7eb;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    cursor:pointer;
+}
 </style>
 {% endblock %}
 
 {% block extra_script %}
 <script>
 (function () {
-    const searchInput = document.getElementById('adminSearch');
-    const table = document.getElementById('adminTable');
-    if (!searchInput || !table) return;
+    const modal = document.getElementById("deleteModal");
+    const deleteText = document.getElementById("deleteText");
+    const confirmBtn = document.getElementById("confirmDelete");
+    const cancelBtn = document.getElementById("cancelDelete");
+    const deleteForm = document.getElementById("deleteForm");
 
-    const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
+    let deleteUrl = "";
 
-    searchInput.addEventListener('input', function () {
-        const q = this.value.toLowerCase().trim();
-        rows.forEach(row => {
-            const email = row.dataset.email || '';
-            const role = row.dataset.role || '';
-            row.style.display =
-                !q || email.includes(q) || role.includes(q)
-                ? ''
-                : 'none';
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
+
+            deleteUrl = `/delete_admin/${id}/`;
+
+            deleteText.innerText = `Are you sure you want to delete admin "${name}"?`;
+
+            modal.style.display = "flex";
         });
     });
+
+    confirmBtn.addEventListener("click", function () {
+        deleteForm.action = deleteUrl;
+        deleteForm.submit();
+    });
+
+    cancelBtn.addEventListener("click", function () {
+        modal.style.display = "none";
+    });
+
 })();
 </script>
+
 {% endblock %}

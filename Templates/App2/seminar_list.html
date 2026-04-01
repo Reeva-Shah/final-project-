@@ -4,10 +4,33 @@
 
     {% block content %}
     <section class="seminar-panel">
+        {% if messages %}
+    {% for message in messages %}
+        <div style="
+            padding:0.7rem 1rem;
+            margin-bottom:1rem;
+            border-radius:8px;
+            font-size:0.85rem;
+
+            {% if message.tags == 'error' %}
+                background:#fee2e2;
+                color:#b91c1c;
+                border:1px solid #fecaca;
+            {% else %}
+                background:#dcfce7;
+                color:#166534;
+                border:1px solid #bbf7d0;
+            {% endif %}
+        ">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
         <div class="seminar-header">
             <div>
                 <h2 class="seminar-title">Seminar List</h2>
             </div>
+
 
 
             {#<a href="{% url 'create_seminar' %}" class="btn-primary">+ Create Seminar</a> #}
@@ -18,7 +41,7 @@
         id="seminarSearch"
         class="seminar-search"
         type="search"
-        placeholder="Search topic, faculty..."
+        placeholder="Search topic..."
     >
 
     <!-- 🔥 NEW DATE FILTER -->
@@ -34,6 +57,9 @@
 </div>
 
         <div class="seminar-table-wrap">
+            <form id="deleteForm" method="POST" style="display:none;">
+    {% csrf_token %}
+</form>
             <table class="seminar-table" id="seminarTable">
                 <thead>
                     <tr>
@@ -49,6 +75,7 @@
 
                 <tbody>
                     {% for seminar in seminars %}
+
                     <tr
                         data-topic="{{ seminar.topic|lower }}"
                         data-faculty="{{ seminar.faculty|lower }}"
@@ -65,14 +92,13 @@
                             <span class="divider">·</span>
                             <a href="{% url 'edit_seminar' seminar.id %}" class="link-small">Edit</a>
                             <span class="divider">·</span>
-                         <form action="{% url 'delete_seminar' seminar.id %}" method="POST" style="display:inline;">
-    {% csrf_token %}
-    <button type="submit"
-            class="link-small link-danger delete-btn"
-            onclick="return confirm('Are you sure you want to delete this seminar?');">
-        Delete
-    </button>
-</form>
+                       <button type="button"
+    class="link-small link-danger delete-btn"
+    data-id="{{ seminar.id }}"
+    data-name="{{ seminar.topic }}"
+    style="background:none;border:none;cursor:pointer;">
+    Delete
+</button>
                         </td>
                     </tr>
                     {% empty %}
@@ -83,10 +109,26 @@
                         #} </td>
                     </tr>
                     {% endfor %}
+                   <tr id="noResultRow" style="display:none;">
+    <td colspan="7" class="seminar-empty">
+        No seminar found for your search.
+    </td>
+</tr>
                 </tbody>
             </table>
         </div>
     </section>
+  <div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <p id="deleteText"></p>
+
+        <div class="modal-actions">
+            <button id="confirmDelete" class="btn-danger">Yes, Delete</button>
+            <button id="cancelDelete" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
     {% endblock %}
 
     {% block extra_head %}
@@ -159,7 +201,48 @@
         flex-wrap:wrap;
         gap:1rem;
     }
+.modal {
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.4);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
 
+
+.modal-content {
+    background:#fff;
+    padding:1.5rem;
+    border-radius:12px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+.modal-actions {
+    margin-top:1rem;
+    display:flex;
+    justify-content:center;
+    gap:0.8rem;
+}
+.btn-danger {
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn-secondary {
+    background:#e5e7eb;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:8px;
+    cursor:pointer;
+}
     .seminar-search {
         flex:1;
         min-width:200px;
@@ -294,54 +377,49 @@
     .seminar-table td:nth-child(7) {
         width: 160px;
     }
-    }
+
     </style>
     {% endblock %}
 
     {% block extra_script %}
-    <script>
-   (function () {
-    const searchInput = document.getElementById('seminarSearch');
-    const fromDateInput = document.getElementById('fromDate');
-    const toDateInput = document.getElementById('toDate');
-    const table = document.getElementById('seminarTable');
+<script>
+(function () {
+    const modal = document.getElementById("deleteModal");
+    const deleteText = document.getElementById("deleteText");
+    const confirmBtn = document.getElementById("confirmDelete");
+    const cancelBtn = document.getElementById("cancelDelete");
+    const deleteForm = document.getElementById("deleteForm");
 
-    if (!table) return;
+    let deleteUrl = "";
 
-    const rows = Array.from(table.querySelectorAll('tbody tr[data-topic]'));
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
 
-    function filterRows() {
-        const q = (searchInput.value || '').toLowerCase().trim();
-        const fromDate = fromDateInput.value;
-        const toDate = toDateInput.value;
+            deleteUrl = `/delete_seminar/${id}/`;
 
-        rows.forEach(row => {
-            const topic = row.dataset.topic || '';
-            const faculty = row.dataset.faculty || '';
-            const date = row.dataset.date || '';
+            deleteText.innerText = `Are you sure you want to delete seminar "${name}"?`;
 
-            let matchText = !q ||
-                topic.includes(q) ||
-                faculty.includes(q);
-
-            let matchDate = true;
-
-            if (fromDate) {
-                matchDate = matchDate && (date >= fromDate);
-            }
-
-            if (toDate) {
-                matchDate = matchDate && (date <= toDate);
-            }
-
-            row.style.display = (matchText && matchDate) ? '' : 'none';
+            modal.style.display = "flex";
         });
-    }
+    });
 
-    searchInput.addEventListener('input', filterRows);
-    fromDateInput.addEventListener('change', filterRows);
-    toDateInput.addEventListener('change', filterRows);
+    confirmBtn.addEventListener("click", function () {
+        deleteForm.action = deleteUrl;
+        deleteForm.submit();
+    });
+
+    cancelBtn.addEventListener("click", function () {
+        modal.style.display = "none";
+    });
+
+    window.addEventListener("click", function(e) {
+        if (e.target === modal) {
+            modal.style.display = "none";
+        }
+    });
 
 })();
-    </script>
+</script>
     {% endblock %}

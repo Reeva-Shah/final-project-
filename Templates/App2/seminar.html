@@ -229,7 +229,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="led_by">Led By</label>
+                            <label for="led_by">Conducted By</label>
                             <input
                                 type="text"
                                 id="led_by"
@@ -240,24 +240,14 @@
                         </div>
 
                         <div class="field">
-                            <label for="date">Date</label>
-                            <input
-                                type="date"
-                                id="date"
-                                name="date"
-                                required
-                            >
-                        </div>
-
-                        <div class="field">
-                            <label for="time">Time</label>
-                            <input
-                                type="time"
-                                id="time"
-                                name="time"
-                                required
-                            >
-                        </div>
+    <label for="datetime">Date & Time</label>
+    <input
+        type="datetime-local"
+        id="datetime"
+        name="datetime"
+        required
+    >
+</div>
 
                         <div class="field">
                             <label for="total_students">Total Students Allowed</label>
@@ -292,8 +282,7 @@
     const topicInput = document.getElementById('topic');
     const facultyInput = document.getElementById('faculty');
     const ledByInput = document.getElementById('led_by');
-    const dateInput = document.getElementById('date');
-    const timeInput = document.getElementById('time');
+   const datetimeInput = document.getElementById('datetime');
     const totalInput = document.getElementById('total_students');
 
     const previewTopic = document.getElementById('previewTopic');
@@ -303,29 +292,25 @@
     const previewTime = document.getElementById('previewTime');
     const previewCapacity = document.getElementById('previewCapacity');
 
-    function formatDate(dateStr) {
-        if (!dateStr) return 'Not set';
-        const d = new Date(dateStr);
-        if (isNaN(d.getTime())) return dateStr;
-        return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    }
+        function formatDateTime(dateTimeStr) {
+    if (!dateTimeStr) return 'Not set';
+    const d = new Date(dateTimeStr);
+    if (isNaN(d.getTime())) return dateTimeStr;
 
-    function formatTime(timeStr) {
-        if (!timeStr) return 'Not set';
-        const parts = timeStr.split(':');
-        if (parts.length < 2) return timeStr;
-        const d = new Date();
-        d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10));
-        return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-    }
-
+    return d.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
     function updatePreview() {
         if (!previewTopic) return; // if no preview in this template, just skip
         previewTopic.textContent = topicInput.value || 'Seminar topic will appear here';
         previewFaculty.textContent = facultyInput.value || 'Not set';
         previewLedBy.textContent = ledByInput.value || 'Not set';
-        previewDate.textContent = formatDate(dateInput.value);
-        previewTime.textContent = formatTime(timeInput.value);
+       previewDate.textContent = formatDateTime(datetimeInput.value);
         const capacity = parseInt(totalInput.value || '0', 10);
         previewCapacity.textContent = capacity > 0 ? capacity + ' students' : '–';
     }
@@ -333,8 +318,7 @@
     if (topicInput) topicInput.addEventListener('input', updatePreview);
     if (facultyInput) facultyInput.addEventListener('input', updatePreview);
     if (ledByInput) ledByInput.addEventListener('input', updatePreview);
-    if (dateInput) dateInput.addEventListener('input', updatePreview);
-    if (timeInput) timeInput.addEventListener('input', updatePreview);
+   if (datetimeInput) datetimeInput.addEventListener('input', updatePreview);
     if (totalInput) totalInput.addEventListener('input', updatePreview);
 
     if (resetBtn && form) {

@@ -47,13 +47,12 @@
 
             <!-- Status -->
             <div class="field">
-                <label>Status</label>
-                <input
-                    type="text"
-                    value="{% if admin.is_active %}Active{% else %}Inactive{% endif %}"
-                    readonly
-                >
-            </div>
+    <label>Status</label>
+    <select name="is_active">
+        <option value="True" {% if admin.is_active %}selected{% endif %}>Active</option>
+        <option value="False" {% if not admin.is_active %}selected{% endif %}>Inactive</option>
+    </select>
+</div>
 
             <!-- Created At -->
             <div class="field">
@@ -66,14 +65,7 @@
             </div>
 
             <!-- Updated At -->
-            <div class="field">
-                <label>Last Updated</label>
-                <input
-                    type="text"
-                    value="{{ admin.updated_at|date:'Y-m-d H:i' }}"
-                    readonly
-                >
-            </div>
+
 
             <div class="actions">
                 <button type="submit" class="btn-primary" id="submitBtn">Update Admin</button>
@@ -128,10 +120,14 @@
     color:#374151;
 }
 
-.admin-edit-card .hint {
-    font-size:0.8rem;
-    color:#6b7280;
-    font-weight:400;
+
+.admin-edit-card select {
+    padding:0.55rem 0.7rem;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    background:#ffffff;
+    color:#111827;
+    font-size:0.9rem;
 }
 
 .admin-edit-card input {

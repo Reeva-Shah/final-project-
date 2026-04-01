@@ -129,3 +129,5 @@ LOGIN_REDIRECT_URL = '/'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+TIME_ZONE = 'Asia/Kolkata'
+USE_TZ = True

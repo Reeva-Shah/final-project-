@@ -12,6 +12,23 @@
     <title>User Feedback</title>
 
     <style>
+        .date-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.date-filter input {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+}
+
+.date-filter span {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
         :root{
             /* light / white theme */
             --bg:#f3f4f8;
@@ -37,16 +54,39 @@
         }
         .header h2{font-size:1.5rem;letter-spacing:-0.02em;color:var(--text);}
         .header p{color:var(--muted);font-size:0.9rem;margin-top:0.25rem}
-        .toolbar{
-            display:flex;gap:0.75rem;flex-wrap:wrap;width:100%;
-            margin:1rem 0 0.6rem;
-        }
-        .search{
-            flex:1;min-width:260px;
-            padding:0.55rem 0.8rem;border-radius:10px;
-            border:1px solid var(--border);background:#ffffff;color:var(--text);
-            font-size:0.9rem;
-        }
+       .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* same spacing */
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* LEFT SIDE */
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;   /* 🔥 ADD THIS */
+}
+/* Search grows nicely */
+.search {
+    flex: 1;                 /* 🔥 THIS is the key */
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #111827;
+    font-size: 0.85rem;
+}
+
+/* RIGHT SIDE stays */
+.date-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
         .search::placeholder{color:var(--muted)}
         .count{color:var(--muted);font-size:0.85rem;align-self:center;white-space:nowrap;}
 
@@ -94,19 +134,26 @@
         </div>
     </div>
 
-    <div class="toolbar">
+  <div class="toolbar">
+
+    <!-- LEFT -->
+    <div class="toolbar-left">
         <input
             id="searchInput"
             class="search"
             type="search"
             placeholder="Search by student email"
-            aria-label="Search feedback"
         />
-        <div class="count">
-            Showing <span id="visibleCount">0</span> / <span id="totalCount">0</span>
-        </div>
     </div>
 
+    <!-- RIGHT -->
+    <div class="date-filter">
+        <input type="date" id="fromDate">
+        <span>to</span>
+        <input type="date" id="toDate">
+    </div>
+
+</div>
     <div class="table-card">
         <div class="table-wrap">
             <table id="feedbackTable">
@@ -125,6 +172,7 @@
                     {% for f in feedbacks %}
                     <tr
                         data-email="{{ f.student_email|lower }}"
+                           data-date="{{ f.created_at|date:'Y-m-d' }}"
                         data-topic="{{ f.seminar.topic|lower }}"
                         data-q1="{{ f.q1|lower }}"
                         data-q2="{{ f.q2|lower }}"
@@ -148,6 +196,11 @@
                         <td colspan="7" class="empty">No feedback found.</td>
                     </tr>
                     {% endfor %}
+                <tr id="noResultRow" style="display:none;">
+    <td colspan="7" class="empty">
+        No result found for your search.
+    </td>
+</tr>
                 </tbody>
             </table>
         </div>
@@ -162,62 +215,56 @@
 (function () {
     const table = document.getElementById('feedbackTable');
     const search = document.getElementById('searchInput');
-    const visibleCount = document.getElementById('visibleCount');
-    const totalCount = document.getElementById('totalCount');
+    const fromDate = document.getElementById('fromDate');
+    const toDate = document.getElementById('toDate');
+
 
     if (!table) return;
 
     const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
-    totalCount.textContent = rows.length;
 
-    function updateCounts() {
-        const visible = rows.filter(r => r.style.display !== 'none').length;
-        visibleCount.textContent = visible;
+
+    function toggleNoResult(count) {
+        const noRow = document.getElementById('noResultRow');
+        if (!noRow) return;
+        noRow.style.display = count === 0 ? '' : 'none';
     }
 
-    function matches(row, q) {
-        if (!q) return true;
-        const parts = [
-            row.dataset.email || '',
-            row.dataset.topic || '',
-            row.dataset.q1 || '',
-            row.dataset.q2 || '',
-            row.dataset.q3 || '',
-            row.dataset.q4 || '',
-            row.dataset.q5 || ''
-        ];
-        return parts.some(p => p.includes(q));
-    }
+    function filterRows() {
+        const q = (search.value || '').toLowerCase().trim();
+        const from = fromDate.value;
+        const to = toDate.value;
 
-    if (search) {
-        search.addEventListener('input', function () {
-            const q = this.value.toLowerCase().trim();
-            rows.forEach(row => {
-                row.style.display = matches(row, q) ? '' : 'none';
-            });
-            updateCounts();
+        let visible = 0;
+
+        rows.forEach(row => {
+            const email = row.dataset.email || '';
+            const date = row.dataset.date || '';
+
+            // 🔥 ONLY EMAIL SEARCH
+            let matchText = !q || email.includes(q);
+
+            let matchDate = true;
+
+            if (from) matchDate = matchDate && (date >= from);
+            if (to) matchDate = matchDate && (date <= to);
+
+            const show = matchText && matchDate;
+
+            row.style.display = show ? '' : 'none';
+
+            if (show) visible++;
         });
+
+
+        toggleNoResult(visible);
     }
 
-    // Copy email buttons
-    table.addEventListener('click', async function (e) {
-        const btn = e.target.closest('.copy-btn');
-        if (!btn) return;
+    search.addEventListener('input', filterRows);
+    fromDate.addEventListener('change', filterRows);
+    toDate.addEventListener('change', filterRows);
 
-        const text = btn.getAttribute('data-copy') || '';
-        try {
-            await navigator.clipboard.writeText(text);
-            const old = btn.textContent;
-            btn.textContent = 'Copied';
-            setTimeout(() => (btn.textContent = old), 900);
-        } catch {
-            const old = btn.textContent;
-            btn.textContent = 'Copy failed';
-            setTimeout(() => (btn.textContent = old), 900);
-        }
-    });
-
-    updateCounts();
+    filterRows();
 })();
 </script>
 </body>

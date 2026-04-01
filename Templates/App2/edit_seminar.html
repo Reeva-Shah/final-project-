@@ -28,15 +28,11 @@
                     <input type="text" name="faculty" value="{{ seminar.faculty }}">
                 </div>
 
-                <div class="seminar-field">
-                    <span class="label">Date</span>
-                    <input type="date" name="date" value="{{ seminar.date|date:'Y-m-d' }}">
-                </div>
-
-                <div class="seminar-field">
-                    <span class="label">Time</span>
-<input type="time" name="time" value="{{ seminar.time|time:'H:i' }}">                </div>
-
+              <div class="seminar-field">
+    <span class="label">Date & Time</span>
+    <input type="datetime-local" name="datetime"
+           value="{{ seminar.date|date:'Y-m-d' }}T{{ seminar.time|time:'H:i' }}">
+</div>
                 <div class="seminar-field">
                     <span class="label">Total Students</span>
                     <input type="number" name="total_students" value="{{ seminar.total_students }}">
