@@ -29,37 +29,13 @@ body.feedback-page {
     background: var(--color-bg);
     color: var(--color-text);
     min-height: 100vh;
-}
-
-.feedback-header {
-    padding: 1.1rem 2rem;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-
-.feedback-header-inner {
-    max-width: 720px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.feedback-logo {
-    font-family: 'Fraunces', serif;
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
+    margin:0;
 }
 
 .feedback-container {
     max-width: 720px;
-    margin: 0 auto;
-    padding: 2.2rem 2rem;
+    margin: 10px     auto;
+    padding: 1rem 1rem;
 }
 
 .feedback-card {
@@ -95,7 +71,7 @@ body.feedback-page {
 .feedback-question > label {
     display: block;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 1.15 rem;
     margin-bottom: 8px;
     color: var(--color-text);
 }
@@ -114,7 +90,7 @@ body.feedback-page {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.92rem;
+    font-size: 1.05rem;
     color: var(--color-text);
 }
 
@@ -142,7 +118,7 @@ body.feedback-page {
     border-radius: 999px;
     font-weight: 700;
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: 1rem;
 }
 
 .feedback-submit .btn:hover {
@@ -151,8 +127,8 @@ body.feedback-page {
 
 /* Seminar info block */
 .seminar-info {
-    margin-bottom: 18px;
-    padding: 14px 16px;
+   margin-bottom: 36px;   /* 🔥 increased space */
+    padding: 16px 18px;
     border: 1px solid var(--color-border);
     border-radius: 12px;
     background: #ffffff;
@@ -196,17 +172,26 @@ body.feedback-page {
     grid-template-columns: 1fr 1fr; /* 2 equal columns */
     gap: 6px 20px;
     align-items: center;
+    height:80px;
 }
 
 .seminar-grid p {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1.2rem;
     color: var(--color-text-muted);
 }
 
 .seminar-grid strong {
     color: var(--color-text);
+
+
 }
+.card-header {
+    margin-bottom: 28px;
+
+}
+
+
 
 /* right side alignment */
 .right-col {
@@ -221,7 +206,7 @@ body.feedback-page {
     border: 1px solid var(--color-border);
     background: #ffffff;
     color: var(--color-text);
-    font-size: 1rem;
+    font-size: 1.15rem;
 }
 .big-input::placeholder {
     color: #9ca3af;
@@ -231,20 +216,24 @@ body.feedback-page {
     border-color: rgba(37, 99, 235, 0.7);
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
 }
+    .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+    .card-header h2{
+    margin-top:4px;
 </style>
 </head>
 
 <body class="feedback-page">
 
-<header class="feedback-header">
-    <div class="feedback-header-inner">
-        <a href="#" class="feedback-logo">Seminar Feedback</a>
-        <!-- progress text removed as requested -->
-    </div>
-</header>
-
 <main class="feedback-container">
     <div class="feedback-card">
+          <div class="card-header">
+        <h2 class="card-title">Seminar Feedback</h2>
+    </div>
 
         {% if error %}
         <div style="color:#b91c1c; margin-bottom:10px; font-weight:600;">
@@ -268,7 +257,7 @@ body.feedback-page {
         <p><strong>Led by:</strong> {{ seminar.led_by }}</p>
         <p>
             <strong>Date & Time:</strong>
-            {{ seminar.date|date:"Y-m-d" }} | {{ seminar.time }}
+           {{ seminar.datetime|date:"Y-m-d H:i" }}
         </p>
 
     </div>

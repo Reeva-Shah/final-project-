@@ -18,7 +18,6 @@ class Migration(migrations.Migration):
                 ('email', models.EmailField(max_length=254)),
                 ('answer', models.TextField()),
                 ('submitted_at', models.DateTimeField(auto_now_add=True)),
-                ('question', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='app2.question')),
                 ('seminar', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='app2.seminar')),
             ],
         ),

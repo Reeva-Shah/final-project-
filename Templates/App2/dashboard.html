@@ -66,10 +66,17 @@ body{
     margin-bottom:1.5rem;
     text-align:center;
         width: 100%;
+    min-height: 154px;
+        display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
 }
 
 .card h3{
-    font-size:1.1rem;
+    font-size:1.3rem;
     margin-bottom:0.4rem;
     color:var(--text);
 }
@@ -87,12 +94,14 @@ body{
     gap: 1.5rem;
      max-width: 100%;;
     justify-content: start;
+
 }
     .tables-wrapper {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
     margin-top: 1.5rem;
+
 }
 
 .table-card {
@@ -101,26 +110,37 @@ body{
     border-radius: var(--radius);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
+        min-height: 370px;
+        display: flex;              /* 👈 */
+    flex-direction: column;
+
+}
+.table-content {
+    flex: 1;                   /* take remaining space */
+    display: flex;
+    justify-content: center;   /* horizontal center */
+    align-items: center;       /* vertical center */
 }
 
 .table-card h3 {
-    margin-bottom: 0.8rem;
-    font-size: 1rem;
+    margin-top: 0rem;
+    font-size: 1.3rem;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
+
 }
 
 th, td {
     text-align: left;
     padding: 8px;
-    font-size: 0.9rem;
+    font-size: 1rem;
 }
 
 th {
-    background: var(--accent-soft);
+        background: var(--accent-soft);
     color: var(--text);
 }
 
@@ -131,6 +151,7 @@ tr {
 tr:hover {
     background: #f9fafb;
 }
+
 </style>
 {% endblock %}
 {% block content %}
@@ -140,7 +161,8 @@ tr:hover {
         <h1>Latest Seminar Overview</h1>
         {% if seminar_data %}
             <p><strong>Seminar:</strong> {{ seminar_data.seminar.topic }} |
-               <strong>Date:</strong> {{ seminar_data.seminar.date|date:"Y-m-d" }} |
+               <strong>Date:</strong> {{ seminar_data.seminar.datetime|date:"Y-m-d" }}
+<strong>Time:</strong> {{ seminar_data.seminar.datetime|time:"H:i" }}
                <strong>Faculty:</strong> {{ seminar_data.seminar.faculty }} |
                <strong>Led By:</strong> {{ seminar_data.seminar.led_by }}</p>
         {% else %}
@@ -171,6 +193,7 @@ tr:hover {
     <!-- Feedback Table -->
     <div class="table-card">
         <h3>Latest Students Feedback</h3>
+        <div class="table-content">
         <table>
             <thead>
                 <tr>
@@ -191,11 +214,13 @@ tr:hover {
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- Seminar Table -->
     <div class="table-card">
         <h3>Latest Seminars</h3>
+        <div class="table-content">
         <table>
             <thead>
                 <tr>
@@ -209,13 +234,14 @@ tr:hover {
                 <tr>
                     <td>{{ s.topic }}</td>
                     <td>{{ s.faculty }}</td>
-                    <td>{{ s.date|date:"Y-m-d" }}</td>
+                 <td>{{ s.datetime|date:"Y-m-d" }}</td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="3">No data</td></tr>
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 
 </div>

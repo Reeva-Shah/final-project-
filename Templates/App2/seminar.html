@@ -3,6 +3,7 @@
 
 {% block extra_head %}
     <style>
+
         :root {
             --bg: #f3f4f8;
             --sidebar: #ffffff;
@@ -28,15 +29,12 @@
             color: var(--text);
             display: flex;
             min-height: 100vh;
+               align-items: flex-start;
         }
-
-
-
-
 
         .page-shell {
             max-width: 100%;
-            margin: 2rem 0 3rem 0;
+            margin: 0.5rem 0;
 
         }
 
@@ -61,21 +59,28 @@
             display: grid;
             grid-template-columns: 1fr; /* full width form */
             gap: 0;
-                margin-top: 20px;
+                margin-top: 0;
         }
 
         .card {
             background: var(--surface);
-            border-radius: var(--radius);
-            padding: 1.8rem 1.6rem;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            margin-bottom: 1.5rem;
+
+            min-height:550px;
             width: 100%;
+
+
         }
+        .card-header {
+    padding: 1.6rem 1.8rem 1rem 1.8rem; /* 👈 less bottom padding */
+}
+/* BODY SECTION */
+.card-body {
+    padding: 1.5rem 1.8rem 2.5rem 1.8rem; /* 👈 natural spacing */
+    min-height: 550px;
+}
 
         .card-title {
-            font-size: 1.1rem;
+            font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 0.8rem;
             letter-spacing: -0.02em;
@@ -83,7 +88,7 @@
         }
 
         .card-subtitle {
-            font-size: 0.85rem;
+            font-size: 0.95rem;
             color: var(--muted);
             margin-bottom: 1.4rem;
         }
@@ -105,7 +110,7 @@
         }
 
         .field label {
-            font-size: 0.85rem;
+            font-size: 1.2rem;
             font-weight: 500;
             color: var(--muted);
         }
@@ -117,7 +122,7 @@
             border: 1px solid var(--border);
             background: #ffffff;
             color: var(--text);
-            font-size: 0.95rem;
+            font-size: 1rem;
             outline: none;
         }
 
@@ -183,6 +188,16 @@
             background: #e5e7eb;
             color: var(--text);
         }
+        .form-container {
+    border-radius: var(--radius);
+    overflow: hidden;   /* 👈 makes it look like ONE card */
+    box-shadow: var(--shadow);
+}
+.card-header h2 {
+    font-size: 1.6rem;      /* 👈 bigger main title */
+    font-weight: 600;
+}
+
 
 }
     </style>
@@ -191,13 +206,13 @@
 
 {% block content %}
 
-
-    <div class="navbar">
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
         <h2>Create New Seminar</h2>
 
     </div>
-        <div class="layout">
-            <div class="card">
+        <div class="card-body">
                 <h2 class="card-title">Seminar details</h2>
                 <p class="card-subtitle">Basic information about the seminar and capacity.</p>
 
@@ -264,12 +279,12 @@
 
                     <div class="submit-row">
                         <button type="submit" class="submit-btn" id="submitBtn">Create Seminar</button>
-                        <button type="button" class="secondary-btn" id="resetBtn">Reset form</button>
                     </div>
                 </form>
 
             </div>
         </div>
+</div>
 {% endblock %}
 
 {% block extra_script %}

@@ -59,10 +59,10 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th style="text-align:right;">Actions</th>
+                    <th style="text-align:center;">Email</th>
+                    <th  style="text-align:center;">Role</th>
+                    <th  style="text-align:center;">Status</th>
+                    <th style="text-align:center;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -125,9 +125,10 @@
 
 {% block extra_head %}
 <style>
+
+
 .admin-panel { margin-top: 1rem; }
 
-/* header layout unchanged, just remove absolute positioning and use flex */
 .admin-panel-header {
     display:flex;
     align-items:center;
@@ -136,8 +137,7 @@
 
 }
 
-
-.admin-panel-title { font-size:1.4rem; color:#111827; }
+.admin-panel-title { font-size:1.6rem; color:#111827; }
 .admin-panel-subtitle { font-size:0.9rem; color:#6b7280; margin-top:0.25rem; }
 
 .btn.btn-primary {
@@ -145,7 +145,7 @@
     border-radius:999px;
     background:#2563eb;
     color:#fff;
-    font-size:0.85rem;
+    font-size:0.95rem;
     font-weight:600;
     text-decoration:none;
     border:none;
@@ -172,15 +172,16 @@
     color:#111827;
 }
 
-.admin-search::placeholder { color:#9ca3af; }
+.admin-search::placeholder { color:#9ca3af; font-size:1rem;}
 
-.admin-count { font-size:0.85rem; color:#6b7280; }
+.admin-count { font-size:0.98rem; color:#6b7280; }
 
 .admin-table-wrap {
     border:1px solid #e5e7eb;
     border-radius:12px;
     overflow:hidden;
     background:#ffffff;
+
 }
 
 .admin-table {
@@ -198,10 +199,11 @@
 .admin-table td {
     padding:0.7rem 0.9rem;
     border-bottom:1px solid #e5e7eb;
+     text-align: center;
 }
 
 .admin-table th {
-    font-size:0.8rem;
+    font-size:1rem;
     text-transform:uppercase;
     letter-spacing:0.05em;
     color:#6b7280;
@@ -214,7 +216,7 @@
 .badge {
     padding:0.15rem 0.5rem;
     border-radius:999px;
-    font-size:0.7rem;
+    font-size:0.9rem;
     font-weight:500;
 }
 .admin-panel {
@@ -335,6 +337,36 @@
             modal.style.display = "flex";
         });
     });
+    // SEARCH BY EMAIL
+const searchInput = document.getElementById("adminSearch");
+const table = document.getElementById("adminTable");
+const rows = table.querySelectorAll("tbody tr");
+const noResultRow = document.getElementById("noResultRow");
+
+searchInput.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        if (row.id === "noResultRow") return;
+
+        const email = row.getAttribute("data-email");
+
+        if (email && email.includes(query)) {
+            row.style.display = "";
+            visibleCount++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    // Show "no result" row
+    if (visibleCount === 0) {
+        noResultRow.style.display = "";
+    } else {
+        noResultRow.style.display = "none";
+    }
+});
 
     confirmBtn.addEventListener("click", function () {
         deleteForm.action = deleteUrl;

@@ -4,6 +4,10 @@ from .models import *
 from django.contrib.auth import authenticate, logout as l
 from django.contrib import messages
 from app1.models import *
+from datetime import datetime
+from django.core.paginator import Paginator
+from django.db.models import Q
+
 
 
 
@@ -24,6 +28,8 @@ def login(request):
 
             if check_password(password, admin.password):
                 request.session['admin_id'] = admin.id
+                request.session.set_expiry(7200)
+                request.session.modified = True
                 return redirect("dashboard")
             else:
                 return render(request, "login.html", {
@@ -43,7 +49,7 @@ def dashboard(request):
     if not request.session.get("admin_id"):
         return redirect("login")
 
-    latest_seminar = Seminar.objects.order_by('-date').first()
+    latest_seminar = Seminar.objects.order_by('-datetime').first()
 
     if latest_seminar:
         total_students = latest_seminar.total_students
@@ -59,9 +65,8 @@ def dashboard(request):
     else:
         seminar_data = None
 
-    # ✅ ADD THESE TWO LINES
     latest_feedbacks = Feedback.objects.select_related('seminar').order_by('-id')[:5]
-    latest_seminars = Seminar.objects.order_by('-date')[:5]
+    latest_seminars = Seminar.objects.order_by('-datetime')[:5]
 
     context = {
         'seminar_data': seminar_data,
@@ -75,6 +80,7 @@ def dashboard(request):
     return render(request, 'App2/dashboard.html', context)
 
 
+
 def seminar(req):
 
     admin_id = req.session.get("admin_id")
@@ -85,16 +91,14 @@ def seminar(req):
     if req.method == "POST":
         topic = req.POST.get('topic')
         faculty = req.POST.get('faculty')
-        date = req.POST.get('date')
-        time = req.POST.get('time')
+        datetime = req.POST.get('datetime')
         total_students = req.POST.get('total_students')
         led_by=req.POST.get('led_by')
 
         seminar = Seminar.objects.create(
             topic=topic,
             faculty=faculty,
-            date=date,
-            time=time,
+            datetime=datetime,
             total_students=total_students,
             led_by=led_by,
             created_by = admin
@@ -268,28 +272,63 @@ def logout(request):
         "current_admin_email": current_email
     })
 
-def feedback_list(request):
 
+def feedback_list(request):
     admin_id = request.session.get("admin_id")
     if not admin_id:
         return redirect("login")
 
-    feedbacks = Feedback.objects.select_related('seminar').all()
+
+    feedbacks = Feedback.objects.select_related('seminar').order_by('-submitted_at')
+
+
+    query = request.GET.get('q')
+
+    if query:
+        query = query.strip()
+        feedbacks = feedbacks.filter(
+            Q(student_name__istartswith=query) |
+            Q(seminar__topic__istartswith=query)
+        )
+
+
+    paginator = Paginator(feedbacks, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     return render(request, "APP2/feedback_list.html", {
-        "feedbacks": feedbacks
+        "feedbacks": page_obj,
+        "page_obj": page_obj,
+        "query": query
     })
+
 
 def seminar_list(request):
     if not request.session.get("admin_id"):
         return redirect("login")
 
-    seminars = Seminar.objects.all()
+    seminars = Seminar.objects.all().order_by('-datetime')
+
+    # ✅ SEARCH (backend)
+    query = request.GET.get('q')
+
+    if query:
+        query = query.strip()
+        seminars = seminars.filter(
+            Q(topic__icontains=query) |
+            Q(faculty__icontains=query)
+        )
+
+    # ✅ PAGINATION AFTER SEARCH
+    paginator = Paginator(seminars, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     return render(request, "APP2/seminar_list.html", {
-        "seminars": seminars
+        "seminars": page_obj,
+        "page_obj": page_obj,
+        "query": query
     })
-
 def view_seminar(request, id):
     if not request.session.get("admin_id"):
         return redirect("login")
@@ -314,6 +353,7 @@ def view_seminar(request, id):
 
 
 
+
 def edit_seminar(request, id):
     try:
         seminar = Seminar.objects.get(id=id)
@@ -324,13 +364,11 @@ def edit_seminar(request, id):
         seminar.topic = request.POST.get("topic")
         seminar.faculty = request.POST.get("faculty")
 
-        # ✅ Combined datetime field
         datetime_input = request.POST.get("datetime")
 
         if datetime_input:
             dt = datetime.strptime(datetime_input, "%Y-%m-%dT%H:%M")
-            seminar.date = dt.date()
-            seminar.time = dt.time()
+            seminar.datetime = dt
 
         seminar.total_students = request.POST.get("total_students")
         seminar.led_by = request.POST.get("led_by")
@@ -341,6 +379,8 @@ def edit_seminar(request, id):
     return render(request, "APP2/edit_seminar.html", {
         "seminar": seminar
     })
+
+
 
 def delete_seminar(request, id):
     if request.method == "POST":

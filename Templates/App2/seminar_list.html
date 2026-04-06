@@ -1,425 +1,511 @@
-    {% extends "base.html" %}
+        {% extends "base.html" %}
 
-    {% block title %}Seminar List{% endblock %}
+        {% block title %}Seminar List{% endblock %}
 
-    {% block content %}
-    <section class="seminar-panel">
-        {% if messages %}
-    {% for message in messages %}
-        <div style="
-            padding:0.7rem 1rem;
-            margin-bottom:1rem;
-            border-radius:8px;
-            font-size:0.85rem;
+        {% block content %}
+        <section class="seminar-panel">
+            {% if messages %}
+        {% for message in messages %}
+            <div style="
+                padding:0.7rem 1rem;
+                margin-bottom:1rem;
+                border-radius:8px;
+                font-size:0.85rem;
 
-            {% if message.tags == 'error' %}
-                background:#fee2e2;
-                color:#b91c1c;
-                border:1px solid #fecaca;
-            {% else %}
-                background:#dcfce7;
-                color:#166534;
-                border:1px solid #bbf7d0;
-            {% endif %}
-        ">
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endif %}
-        <div class="seminar-header">
-            <div>
-                <h2 class="seminar-title">Seminar List</h2>
+                {% if message.tags == 'error' %}
+                    background:#fee2e2;
+                    color:#b91c1c;
+                    border:1px solid #fecaca;
+                {% else %}
+                    background:#dcfce7;
+                    color:#166534;
+                    border:1px solid #bbf7d0;
+                {% endif %}
+            ">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+            <div class="seminar-header">
+                <div>
+                    <h2 class="seminar-title">Seminar List</h2>
+                </div>
+
+
+
+                {#<a href="{% url 'create_seminar' %}" class="btn-primary">+ Create Seminar</a> #}
             </div>
 
-
-
-            {#<a href="{% url 'create_seminar' %}" class="btn-primary">+ Create Seminar</a> #}
-        </div>
-
-        <div class="seminar-toolbar">
+            <div class="seminar-toolbar">
+       <form method="GET" class="search-form">
     <input
+        name="q"
         id="seminarSearch"
         class="seminar-search"
         type="search"
-        placeholder="Search topic..."
+        placeholder="Search topic or faculty..."
+        value="{{ query|default_if_none:'' }}"
+        oninput="handleSearch(this)"
     >
-
-    <!-- 🔥 NEW DATE FILTER -->
-    <div class="date-filter">
-        <input type="date" id="fromDate">
-        <span>to</span>
-        <input type="date" id="toDate">
-    </div>
-
-    <span class="seminar-count">
-        Total: {{ seminars|length }} seminar{{ seminars|length|pluralize }}
-    </span>
-</div>
-
-        <div class="seminar-table-wrap">
-            <form id="deleteForm" method="POST" style="display:none;">
-    {% csrf_token %}
 </form>
-            <table class="seminar-table" id="seminarTable">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Topic</th>
-                        <th>Faculty</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Total Students</th>
-                        <th style="text-align:right;">Actions</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    {% for seminar in seminars %}
-
-                    <tr
-                        data-topic="{{ seminar.topic|lower }}"
-                        data-faculty="{{ seminar.faculty|lower }}"
-                       data-date="{{ seminar.date|date:'Y-m-d' }}"                    >
-                        <td>{{ forloop.counter }}</td>
-                        <td>{{ seminar.topic }}</td>
-                        <td>{{ seminar.faculty }}</td>
-                        <td>{{ seminar.date |date:"Y-m-d"}}</td>
-                        <td>{{ seminar.time }}</td>
-                        <td>{{ seminar.total_students }}</td>
-
-                        <td class="seminar-actions">
-                            <a href="{% url 'view_seminar' seminar.id %}" class="link-small">View</a>
-                            <span class="divider">·</span>
-                            <a href="{% url 'edit_seminar' seminar.id %}" class="link-small">Edit</a>
-                            <span class="divider">·</span>
-                       <button type="button"
-    class="link-small link-danger delete-btn"
-    data-id="{{ seminar.id }}"
-    data-name="{{ seminar.topic }}"
-    style="background:none;border:none;cursor:pointer;">
-    Delete
-</button>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="seminar-empty">
-                            No seminars found.
-                        {#    <a href="{% url 'create_seminar' %}">Create the first seminar</a>.
-                        #} </td>
-                    </tr>
-                    {% endfor %}
-                   <tr id="noResultRow" style="display:none;">
-    <td colspan="7" class="seminar-empty">
-        No seminar found for your search.
-    </td>
-</tr>
-                </tbody>
-            </table>
+        <!-- 🔥 NEW DATE FILTER -->
+        <div class="date-filter">
+            <input type="date" id="fromDate">
+            <span>to</span>
+            <input type="date" id="toDate">
         </div>
-    </section>
-  <div id="deleteModal" class="modal">
-    <div class="modal-content">
-        <p id="deleteText"></p>
 
-        <div class="modal-actions">
-            <button id="confirmDelete" class="btn-danger">Yes, Delete</button>
-            <button id="cancelDelete" class="btn-secondary">Cancel</button>
+        <span class="seminar-count">
+            Total: {{ seminars|length }} seminar{{ seminars|length|pluralize }}
+        </span>
+    </div>
+
+            <div class="seminar-table-wrap">
+                <form id="deleteForm" method="POST" style="display:none;">
+        {% csrf_token %}
+    </form>
+                <table class="seminar-table" id="seminarTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Topic</th>
+                            <th>Faculty</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Total Students</th>
+                            <th style="text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for seminar in seminars %}
+
+                        <tr
+                            data-topic="{{ seminar.topic|lower }}"
+                            data-faculty="{{ seminar.faculty|lower }}"
+                           data-date="{{ seminar.date|date:'Y-m-d' }}"                    >
+                            <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                            <td>{{ seminar.topic }}</td>
+                            <td>{{ seminar.faculty }}</td>
+                            <td>{{ seminar.datetime|date:"Y-m-d" }} </td>
+    <td>{{ seminar.datetime|time:"H:i" }}</td>
+
+                            <td>{{ seminar.total_students }}</td>
+
+                            <td class="seminar-actions">
+                                <a href="{% url 'view_seminar' seminar.id %}" class="link-small">View</a>
+                                <span class="divider">·</span>
+                                <a href="{% url 'edit_seminar' seminar.id %}" class="link-small">Edit</a>
+                                <span class="divider">·</span>
+                           <button type="button"
+        class="link-small link-danger delete-btn"
+        data-id="{{ seminar.id }}"
+        data-name="{{ seminar.topic }}"
+        style="background:none;border:none;cursor:pointer;">
+        Delete
+    </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="seminar-empty">
+                                No seminars found.
+                            {#    <a href="{% url 'create_seminar' %}">Create the first seminar</a>.
+                            #} </td>
+                        </tr>
+                        {% endfor %}
+                       <tr id="noResultRow" style="display:none;">
+        <td colspan="7" class="seminar-empty">
+            No seminar found for your search.
+        </td>
+    </tr>
+                    </tbody>
+                </table>
+                <div class="pagination">
+
+    <!-- PREVIOUS -->
+    {% if page_obj.has_previous %}
+<a href="?page={{ page_obj.previous_page_number }}&q={{ query|default_if_none:'' }}">Previous</a>    {% endif %}
+
+    <!-- PAGE NUMBERS -->
+    {% for num in page_obj.paginator.page_range %}
+
+        {% if num == page_obj.number %}
+            <span class="active">{{ num }}</span>
+
+        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+            <a href="?page={{ num }}">{{ num }}</a>
+
+        {% elif num == 1 or num == page_obj.paginator.num_pages %}
+            <a href="?page={{ num }}">{{ num }}</a>
+
+        {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+            <span class="dots">...</span>
+        {% endif %}
+
+    {% endfor %}
+
+    <!-- NEXT -->
+    {% if page_obj.has_next %}
+<a href="?page={{ page_obj.next_page_number }}&q={{ query|default_if_none:'' }}">Next</a>    {% endif %}
+
+</div>
+            </div>
+        </section>
+      <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <p id="deleteText"></p>
+
+            <div class="modal-actions">
+                <button id="confirmDelete" class="btn-danger">Yes, Delete</button>
+                <button id="cancelDelete" class="btn-secondary">Cancel</button>
+            </div>
         </div>
     </div>
-</div>
 
-    {% endblock %}
+        {% endblock %}
 
-    {% block extra_head %}
-    <style>
-    .seminar-panel {
-        margin-top: 1rem;
-    }
-    .delete-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
-}
-
-    .seminar-header {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        margin-bottom:1rem;
-    }
-
-    .seminar-title {
-        font-size:1.4rem;
-        color:#111827;
-    }
-
-    .seminar-subtitle {
-        font-size:0.9rem;
-        color:#6b7280;
-        margin-top:0.25rem;
-    }
-.date-filter {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.date-filter input {
-    padding: 0.35rem 0.5rem;
-    font-size: 0.8rem;
-    border-radius: 6px;
-    border: 1px solid #d1d5db;
-}
-
-.date-filter span {
-    font-size: 0.8rem;
-    color: #6b7280;
-}
-    .btn-primary {
-        padding:0.5rem 1rem;
-        border-radius:999px;
-        background:#2563eb;
-        color:#ffffff;
-        font-size:0.85rem;
-        font-weight:600;
-        text-decoration:none;
-        border:none;
-    }
-
-    .btn-primary:hover {
-        background:#1d4ed8;
-    }
-
-    /* Toolbar */
-    .seminar-toolbar {
-        display:flex;
-        align-items:center;
-        margin-bottom:0.75rem;
-        flex-wrap:wrap;
-        gap:1rem;
-    }
-.modal {
-    display:none;
-    position:fixed;
-    top:0; left:0;
-    width:100%; height:100%;
-    background:rgba(0,0,0,0.4);
-    justify-content:center;
-    align-items:center;
-    z-index:1000;
-}
-
-
-.modal-content {
-    background:#fff;
-    padding:1.5rem;
-    border-radius:12px;
-    width:320px;
-    text-align:center;
-    box-shadow:0 10px 25px rgba(0,0,0,0.2);
-}
-.modal-actions {
-    margin-top:1rem;
-    display:flex;
-    justify-content:center;
-    gap:0.8rem;
-}
-.btn-danger {
-    background:#dc2626;
-    color:white;
-    border:none;
-    padding:0.5rem 1rem;
-    border-radius:8px;
-    cursor:pointer;
-}
-
-.btn-secondary {
-    background:#e5e7eb;
-    border:none;
-    padding:0.5rem 1rem;
-    border-radius:8px;
-    cursor:pointer;
-}
-    .seminar-search {
-        flex:1;
-        min-width:200px;
-        padding:0.35rem 0.6rem;
-        border-radius:6px;
-        border:1px solid #d1d5db;
-        background:#ffffff;
-        color:#111827;
-        font-size:0.85rem;
-    }
-
-    .seminar-search::placeholder {
-        color:#9ca3af;
-    }
-
-    .seminar-count {
-        font-size:0.85rem;
-        color:#6b7280;
-    }
-
-    /* Table */
-    .seminar-table-wrap {
-        border:1px solid #e5e7eb;
-        border-radius:12px;
-        overflow:hidden;
-        background:#ffffff;
-        box-shadow:0 10px 25px rgba(15,23,42,0.08);
-    }
-
-    .seminar-table {
-        width:100%;
-        border-collapse:collapse;
-        font-size:0.9rem;
-        color:#111827;
-         table-layout: fixed;
-    }
-
-    .seminar-table thead {
-        background:#f9fafb;
-    }
-
-    .seminar-table th,
-    .seminar-table td {
-        padding:0.7rem 0.9rem;
-        border-bottom:1px solid #e5e7eb;
-          text-align: left;   /* ensure same alignment */
-        vertical-align: middle;
-            white-space: nowrap;
-    }
-
-    .seminar-table th {
-        font-size:0.8rem;
-        text-transform:uppercase;
-        letter-spacing:0.05em;
-        color:#6b7280;
-    }
-
-    .seminar-table tbody tr:nth-child(even) td {
-        background:#f9fafb;
-    }
-
-    .seminar-actions {
-        text-align:right;
-        white-space:nowrap;
-    }
-    .seminar-actions form {
-    display:inline;
-}
-
-    .link-small {
-        font-size:0.8rem;
-        color:#2563eb;
-        text-decoration:none;
-    }
-
-    .link-small:hover {
-        text-decoration:underline;
-    }
-
-    .link-danger {
-        color:#b91c1c;
-    }
-
-    .divider {
-        margin:0 0.25rem;
-        color:#9ca3af;
-    }
-
-    .seminar-empty {
-        text-align:center;
-        padding:1rem;
-        color:#6b7280;
-        background:#ffffff;
-    }
-
-    .seminar-empty a {
-        color:#2563eb;
-        text-decoration:none;
-    }
-
-    .seminar-empty a:hover {
-        text-decoration:underline;
-     }
-        .seminar-table th:nth-child(1),
-    .seminar-table td:nth-child(1) {
-        width: 60px;
-    }
-
-    .seminar-table th:nth-child(2),
-    .seminar-table td:nth-child(2) {
-        width: 200px;
-    }
-
-    .seminar-table th:nth-child(3),
-    .seminar-table td:nth-child(3) {
-        width: 150px;
-    }
-
-    .seminar-table th:nth-child(4),
-    .seminar-table td:nth-child(4),
-    .seminar-table th:nth-child(5),
-    .seminar-table td:nth-child(5) {
-        width: 120px;
-    }
-
-    .seminar-table th:nth-child(6),
-    .seminar-table td:nth-child(6) {
-        width: 130px;
-    }
-
-    .seminar-table th:nth-child(7),
-    .seminar-table td:nth-child(7) {
-        width: 160px;
-    }
-
-    </style>
-    {% endblock %}
-
-    {% block extra_script %}
-<script>
-(function () {
-    const modal = document.getElementById("deleteModal");
-    const deleteText = document.getElementById("deleteText");
-    const confirmBtn = document.getElementById("confirmDelete");
-    const cancelBtn = document.getElementById("cancelDelete");
-    const deleteForm = document.getElementById("deleteForm");
-
-    let deleteUrl = "";
-
-    document.querySelectorAll(".delete-btn").forEach(btn => {
-        btn.addEventListener("click", function () {
-            const id = this.dataset.id;
-            const name = this.dataset.name;
-
-            deleteUrl = `/delete_seminar/${id}/`;
-
-            deleteText.innerText = `Are you sure you want to delete seminar "${name}"?`;
-
-            modal.style.display = "flex";
-        });
-    });
-
-    confirmBtn.addEventListener("click", function () {
-        deleteForm.action = deleteUrl;
-        deleteForm.submit();
-    });
-
-    cancelBtn.addEventListener("click", function () {
-        modal.style.display = "none";
-    });
-
-    window.addEventListener("click", function(e) {
-        if (e.target === modal) {
-            modal.style.display = "none";
+        {% block extra_head %}
+        <style>
+        .seminar-panel {
+            margin-top: 1rem;
         }
-    });
+        .delete-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+    }
 
-})();
-</script>
-    {% endblock %}
+        .seminar-header {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:1rem;
+        }
+
+        .seminar-title {
+            font-size:1.5rem;
+            color:#111827;
+        }
+
+        .seminar-subtitle {
+            font-size:0.9rem;
+            color:#6b7280;
+            margin-top:0.25rem;
+        }
+    .date-filter {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .date-filter input {
+        padding: 0.35rem 0.5rem;
+        font-size: 1rem;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+    }
+     .pagination {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.pagination a,
+.pagination span {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #111827;
+    background: #fff;
+}
+
+.pagination a:hover {
+    background: #f3f4f6;
+}
+
+.pagination .active {
+    background: #e5e7eb;
+    font-weight: 600;
+    border: 1px solid #9ca3af;
+}
+
+.pagination .dots {
+    border: none;
+    background: transparent;
+}
+    .date-filter span {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+        .btn-primary {
+            padding:0.5rem 1rem;
+            border-radius:999px;
+            background:#2563eb;
+            color:#ffffff;
+            font-size:0.9rem;
+            font-weight:600;
+            text-decoration:none;
+            border:none;
+        }
+
+        .btn-primary:hover {
+            background:#1d4ed8;
+        }
+
+        /* Toolbar */
+        .seminar-toolbar {
+            display:flex;
+            align-items:center;
+            margin-bottom:0.75rem;
+            flex-wrap:wrap;
+            gap:1rem;
+        }
+    .modal {
+        display:none;
+        position:fixed;
+        top:0; left:0;
+        width:100%; height:100%;
+        background:rgba(0,0,0,0.4);
+        justify-content:center;
+        align-items:center;
+        z-index:1000;
+    }
+
+
+    .modal-content {
+        background:#fff;
+        padding:1.5rem;
+        border-radius:12px;
+        width:320px;
+        text-align:center;
+        box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    }
+    .seminar-table td:nth-child(6),
+.seminar-table th:nth-child(6),
+.seminar-table td:nth-child(7),
+.seminar-table th:nth-child(7) {
+    text-align: center;
+}
+    .modal-actions {
+        margin-top:1rem;
+        display:flex;
+        justify-content:center;
+        gap:0.8rem;
+    }
+    .btn-danger {
+        background:#dc2626;
+        color:white;
+        border:none;
+        padding:0.5rem 1rem;
+        border-radius:8px;
+        cursor:pointer;
+    }
+
+    .btn-secondary {
+        background:#e5e7eb;
+        border:none;
+        padding:0.5rem 1rem;
+        border-radius:8px;
+        cursor:pointer;
+    }
+        .seminar-search {
+            flex:1;
+            border-radius:9px;
+            border:1px solid #d1d5db;
+            background:#ffffff;
+            color:#111827;
+            font-size:1rem;
+              width: 100%;
+           min-width: 300px;
+          padding: 0.5rem 0.8rem;
+          font-size: 1.05rem;
+        }
+.search-form {
+    flex: 3;
+    display: flex;
+}
+
+      .seminar-search::placeholder {
+            color:#9ca3af;
+        }
+
+        .seminar-count {
+            font-size:0.9rem;
+            color:#6b7280;
+        }
+
+        /* Table */
+        .seminar-table-wrap {
+            border:1px solid #e5e7eb;
+            border-radius:12px;
+            overflow:hidden;
+            background:#ffffff;
+            box-shadow:0 10px 25px rgba(15,23,42,0.08);
+            margin-top:25px;
+
+        }
+
+        .seminar-table {
+            width:100%;
+            border-collapse:collapse;
+            font-size:1rem;
+            color:#111827;
+             table-layout: fixed;
+
+
+        }
+
+        .seminar-table thead {
+            background:#f9fafb;
+        }
+
+        .seminar-table th,
+        .seminar-table td {
+            padding:0.7rem 0.9rem;
+            border-bottom:1px solid #e5e7eb;
+              text-align: left;   /* ensure same alignment */
+            vertical-align: middle;
+                white-space: nowrap;
+        }
+
+        .seminar-table th {
+            font-size:0.9rem;
+            text-transform:uppercase;
+            letter-spacing:0.05em;
+            color:#6b7280;
+        }
+
+        .seminar-table tbody tr:nth-child(even) td {
+            background:#f9fafb;
+        }
+
+        .seminar-actions {
+            text-align: center;
+    white-space: nowrap;
+        }
+        .seminar-actions form {
+        display:inline;
+    }
+
+        .link-small {
+            font-size:0.8rem;
+            color:#2563eb;
+            text-decoration:none;
+        }
+
+        .link-small:hover {
+            text-decoration:underline;
+        }
+
+        .link-danger {
+            color:#b91c1c;
+        }
+
+        .divider {
+            margin:0 0.25rem;
+            color:#9ca3af;
+        }
+
+        .seminar-empty {
+            text-align:center;
+            padding:1rem;
+            color:#6b7280;
+            background:#ffffff;
+        }
+
+        .seminar-empty a {
+            color:#2563eb;
+            text-decoration:none;
+        }
+
+        .seminar-empty a:hover {
+            text-decoration:underline;
+         }
+            .seminar-table th:nth-child(1),
+        .seminar-table td:nth-child(1) {
+            width: 60px;
+        }
+
+        .seminar-table th:nth-child(2),
+        .seminar-table td:nth-child(2) {
+            width: 150px;
+        }
+
+        .seminar-table th:nth-child(3),
+        .seminar-table td:nth-child(3) {
+            width: 150px;
+        }
+
+        .seminar-table th:nth-child(4),
+        .seminar-table td:nth-child(4),
+        .seminar-table th:nth-child(5),
+        .seminar-table td:nth-child(5) {
+            width: 140px;
+        }
+
+        .seminar-table th:nth-child(6),
+        .seminar-table td:nth-child(6) {
+            width: 70px;
+        }
+
+        .seminar-table th:nth-child(7),
+        .seminar-table td:nth-child(7) {
+            width: 270px;
+        }
+
+        </style>
+        {% endblock %}
+
+        {% block extra_script %}
+    <script>
+
+        function handleSearch(input) {
+    const value = input.value.trim();
+
+    // if empty → reload page without filter
+    if (value === "") {
+        window.location.href = window.location.pathname;
+        return;
+    }
+
+    clearTimeout(window.searchTimer);
+    window.searchTimer = setTimeout(() => {
+        input.form.submit();
+    }, 400);
+}
+    (function () {
+        const modal = document.getElementById("deleteModal");
+        const deleteText = document.getElementById("deleteText");
+        const confirmBtn = document.getElementById("confirmDelete");
+        const cancelBtn = document.getElementById("cancelDelete");
+        const deleteForm = document.getElementById("deleteForm");
+
+        let deleteUrl = "";
+
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const id = this.dataset.id;
+                const name = this.dataset.name;
+
+                deleteUrl = `/delete_seminar/${id}/`;
+
+                deleteText.innerText = `Are you sure you want to delete seminar "${name}"?`;
+
+                modal.style.display = "flex";
+            });
+        });
+        // SEARCH + FILTER
+
+
+
+    })();
+    </script>
+        {% endblock %}

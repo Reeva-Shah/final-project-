@@ -5,16 +5,15 @@ from app2.models import Seminar
 from django.shortcuts import get_object_or_404
 
 def root_redirect(request):
-
-    latest_seminar = Seminar.objects.order_by('-date').first()
+    latest_seminar = Seminar.objects.order_by('-datetime').first()
     if latest_seminar:
-        return redirect('feedback', seminar_id=latest_seminar.id)
+        return redirect('feedback')
     else:
         return redirect('dashboard')
 
 
-def feedback(request, seminar_id):
-    seminar = Seminar.objects.get(id=seminar_id)
+def feedback(request):
+    seminar = Seminar.objects.order_by('-datetime').first()
 
     if request.method == "POST":
         student_email = request.POST.get("student_email")

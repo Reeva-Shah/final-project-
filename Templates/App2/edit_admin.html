@@ -10,68 +10,59 @@
 
         </p>
 
-        <form method="POST" id="editAdminForm">
-            {% csrf_token %}
+     <form method="POST" id="editAdminForm">
+    {% csrf_token %}
 
-            <!-- ID (readonly) -->
+    <!-- ROW 1 -->
+    <div class="row">
+        <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ admin.email }}" required>
+        </div>
 
+        <div class="field">
+            <label>Role</label>
+            <input type="text" value="{{ admin.role }}" readonly>
+        </div>
+    </div>
 
-            <!-- Email -->
-            <div class="field">
-                <label for="email">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value="{{ admin.email }}"
-                    required
-                >
-            </div>
+    <!-- ROW 2 -->
+    <div class="row">
+        <div class="field">
+            <label>New Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Leave blank to keep current password"
+            >
+        </div>
 
-            <!-- Password -->
-           <div class="field">
-    <label for="password">New Password</label>
-    <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Leave blank to keep current password"
-    >
-</div>
+        <div class="field">
+            <label>Created At</label>
+            <input type="text" value="{{ admin.created_at|date:'Y-m-d H:i' }}" readonly>
+        </div>
+    </div>
 
-            <!-- Role -->
-            <div class="field">
-                <label>Role</label>
-                <input type="text" value="{{ admin.role }}" readonly>
-            </div>
+    <!-- ROW 3 -->
+    <div class="row">
+        <div class="field">
+            <label>Status</label>
+            <select name="is_active">
+                <option value="True" {% if admin.is_active %}selected{% endif %}>Active</option>
+                <option value="False" {% if not admin.is_active %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
 
-            <!-- Status -->
-            <div class="field">
-    <label>Status</label>
-    <select name="is_active">
-        <option value="True" {% if admin.is_active %}selected{% endif %}>Active</option>
-        <option value="False" {% if not admin.is_active %}selected{% endif %}>Inactive</option>
-    </select>
-</div>
+        <div class="field">
+            <!-- empty OR you can put updated_at -->
+        </div>
+    </div>
 
-            <!-- Created At -->
-            <div class="field">
-                <label>Created At</label>
-                <input
-                    type="text"
-                    value="{{ admin.created_at|date:'Y-m-d H:i' }}"
-                    readonly
-                >
-            </div>
-
-            <!-- Updated At -->
-
-
-            <div class="actions">
-                <button type="submit" class="btn-primary" id="submitBtn">Update Admin</button>
-                <a href="/admin_list/" class="btn-secondary">Cancel</a>
-            </div>
-        </form>
+    <div class="actions">
+        <button type="submit" class="btn-primary" id="submitBtn">Update Admin</button>
+        <a href="/admin_list/" class="btn-secondary">Cancel</a>
+    </div>
+</form>
     </div>
 </section>
 {% endblock %}
@@ -99,6 +90,51 @@
     font-size:1.35rem;
     margin-bottom:0.25rem;
     color:#111827;
+}
+/* GRID LAYOUT */
+.admin-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+/* COLUMNS */
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.row {
+    display: flex;
+    gap: 1rem;
+       margin-bottom: 0.9rem;
+}
+
+
+.row .field {
+    flex: 1;
+       display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+
+.field input,
+.field select {
+    width: 100%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .row {
+        flex-direction: column;
+    }
 }
 
 .admin-edit-subtitle {

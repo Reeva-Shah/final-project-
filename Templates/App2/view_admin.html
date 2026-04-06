@@ -10,60 +10,80 @@
             Overview of the selected admin and their seminars.
         </p>
 
-        <!-- Admin Info -->
-        <div class="field">
-            <label>Email</label>
-            <input type="text" value="{{ admin.email }}" readonly>
+        <!-- 🔥 GRID START -->
+        <div class="admin-grid">
+
+            <!-- LEFT SIDE -->
+            <div class="admin-left">
+
+                <div class="row">
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="text" value="{{ admin.email }}" readonly>
+                    </div>
+
+                    <div class="field">
+                        <label>Role</label>
+                        <input type="text" value="{{ admin.role }}" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Status</label>
+                        <input type="text" value="{% if admin.is_active %}Active{% else %}Inactive{% endif %}" readonly>
+                    </div>
+
+                    <div class="field">
+                        <label>Created At</label>
+                        <input type="text" value="{{ admin.created_at|date:'Y-m-d H:i' }}" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Last Updated</label>
+                        <input type="text" value="{{ admin.updated_at|date:'Y-m-d H:i' }}" readonly>
+                    </div>
+
+                    <div class="field">
+                        <label>Total Seminars</label>
+                        <input type="text" value="{{ total_seminars }}" readonly>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="admin-right">
+
+                <h3 class="admin-edit-title" style="margin-bottom:0.8rem;">Seminars Created</h3>
+
+                {% if seminars %}
+                    {% for seminar in seminars %}
+                        <a href="{% url 'view_seminar' seminar.id %}" class="seminar-card-link">
+                            <div class="seminar-card">
+                                <div class="seminar-main">
+                                    <h4>{{ seminar.topic }}</h4>
+                                </div>
+
+                                <div class="seminar-details">
+                                    <span><strong>Faculty:</strong> {{ seminar.faculty }}</span>
+                                    <span><strong>Date:</strong> {{ seminar.date|date:'Y-m-d' }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <p style="font-size:0.9rem; color:#6b7280;">
+                        No seminars created by this admin.
+                    </p>
+                {% endif %}
+
+            </div>
+
         </div>
-
-        <div class="field">
-            <label>Role</label>
-            <input type="text" value="{{ admin.role }}" readonly>
-        </div>
-
-        <div class="field">
-            <label>Status</label>
-            <input type="text" value="{% if admin.is_active %}Active{% else %}Inactive{% endif %}" readonly>
-        </div>
-
-        <div class="field">
-            <label>Created At</label>
-            <input type="text" value="{{ admin.created_at|date:'Y-m-d H:i' }}" readonly>
-        </div>
-
-        <div class="field">
-            <label>Last Updated</label>
-            <input type="text" value="{{ admin.updated_at|date:'Y-m-d H:i' }}" readonly>
-        </div>
-
-        <div class="field">
-            <label>Total Seminars</label>
-            <input type="text" value="{{ total_seminars }}" readonly>
-        </div>
-
-        <!-- Seminars List -->
-        {% if seminars %}
-            <h3 class="admin-edit-title" style="margin-top:1.5rem;">Seminars Created</h3>
-
-            {% for seminar in seminars %}
-               <a href="{% url 'view_seminar' seminar.id %}" class="seminar-card-link">
-    <div class="seminar-card">
-      <div class="seminar-main">
-        <h4>{{ seminar.topic }}</h4>
-      </div>
-
-       <div class="seminar-details">
-        <span><strong>Faculty:</strong> {{ seminar.faculty }}</span>
-        <span><strong>Date:</strong> {{ seminar.date|date:'Y-m-d' }}</span>
-      </div>
-</div>
-               </a>
-            {% endfor %}
-        {% else %}
-            <p style="font-size:0.9rem; color:#6b7280; margin-top:0.75rem;">
-                No seminars created by this admin.
-            </p>
-        {% endif %}
+        <!-- 🔥 GRID END -->
 
         <div class="actions">
             <a href="{% url 'admin_list' %}" class="btn-secondary">← Back to Admin List</a>
@@ -82,7 +102,7 @@
 /* white theme card */
 .admin-edit-card {
     width:100%;
-    max-width:520px;
+    max-width:1000px;
     background:#ffffff;
     border:1px solid #e5e7eb;
     border-radius:14px;
@@ -152,8 +172,8 @@
     border:1px solid #e5e7eb;
     border-radius:12px;
     padding:0.8rem 1rem;
-    margin:0.6rem auto;
-    max-width:420px;
+        margin:0.6rem 0;
+    max-width:100%;
     display:flex;
     flex-direction:column;
     gap:0.35rem;
@@ -199,11 +219,52 @@
     gap:0.75rem;
     justify-content:center;
 }
+    /* 🔥 GRID LAYOUT */
+.admin-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+     align-items: start;
+}
+
+/* LEFT SIDE */
+.admin-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+/* EACH ROW (2 fields side-by-side) */
+.row {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.row .field {
+    flex: 1;
+}
+
+/* RIGHT SIDE */
+.admin-right {
+    border-left: 1px solid #e5e7eb;
+    padding-left: 1.2rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-right {
+        border-left: none;
+        padding-left: 0;
+    }
+    .field input {
+    width: 100%;
+}
+}
 </style>
 {% endblock %}
 
-{% block extra_script %}
-<script>
-// no extra JS needed for view-only page, block kept for consistency
-</script>
-{% endblock %}

@@ -34,17 +34,19 @@
         }
 
         /* Sidebar */
-        .sidebar{
-            width:240px;
-            background:var(--sidebar);
-            min-height:100vh;
-            padding:1.5rem 1rem;
-            border-right:1px solid var(--border);
-            position:fixed;
-            top:0;
-            left:0;
-             z-index: 1000;
-        }
+       .sidebar{
+    width:240px;
+    background:var(--sidebar);
+    min-height:100vh;
+    padding:1.5rem 1rem;
+    border-right:1px solid var(--border);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:1000;
+    transition: transform 0.3s ease;
+}
+
         .sidebar h2{
             font-size:1.2rem;
             margin-bottom:2rem;
@@ -122,6 +124,7 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
     <div class="sidebar">
         <h2>Admin Panel</h2>
         <a href="{% url 'dashboard' %}">Dashboard</a>

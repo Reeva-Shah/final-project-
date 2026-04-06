@@ -1,272 +1,347 @@
-{% extends "base.html" %}
+    {% extends "base.html" %}
 
 
-{% block title %}
-{% endblock %}
+    {% block title %}
+    {% endblock %}
 
-{% block content %}{% load static %}
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>User Feedback</title>
+    {% block content %}{% load static %}
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>User Feedback</title>
 
-    <style>
-        .date-filter {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
+        <style>
+            .date-filter {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
 
-.date-filter input {
-    padding: 0.35rem 0.5rem;
-    font-size: 0.8rem;
-    border-radius: 6px;
+    .date-filter input {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+    }
+
+    .date-filter span {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+            :root{
+                /* light / white theme */
+                --bg:#f3f4f8;
+                --card:#ffffff;
+                --border:#e5e7eb;
+                --text:#111827;
+                --muted:#6b7280;
+                --head:#f9fafb;
+                --accent:#2563eb;
+            }
+            *{box-sizing:border-box;margin:0;padding:0}
+            body{
+                font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+                background:var(--bg);
+                color:var(--text);
+                min-height:100vh;
+                padding:2rem 1rem;
+            }
+            .wrap{max-width:1300px;margin:0 auto;}
+            .header{
+                display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
+                margin-bottom:0.8rem;flex-wrap:wrap;
+            }
+            .header h2{font-size:1.8rem;letter-spacing:-0.02em;color:var(--text);}
+            .header p{color:var(--muted);font-size:0.9rem;margin-top:0.25rem}
+           .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* same spacing */
+         margin-bottom: 1.2rem;   /* 🔥 spacing from table */
+        margin-top: -0.5rem;
+        gap: 1rem;
+    }
+
+    /* LEFT SIDE */
+    .toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;   /* 🔥 ADD THIS */
+    }
+    /* Search grows nicely */
+    .search {
+        flex: 1;                 /* 🔥 THIS is the key */
+        padding: 0.55rem 0.8rem;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        font-size: 0.95rem;
+    }
+
+    /* RIGHT SIDE stays */
+    .date-filter {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .date-filter input {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.9rem;
+    }
+
+            .search::placeholder{color:var(--muted)}
+            .count{color:var(--muted);font-size:0.85rem;align-self:center;white-space:nowrap;}
+
+            .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,0.08);}
+            .table-wrap{width:100%;overflow:auto;}
+            table{width:100%;border-collapse:collapse;min-width:1200px;}
+
+            thead th{
+                background:var(--head);color:var(--muted);
+                font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;
+                padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);
+                position:sticky;top:0px;z-index:5;
+            }
+
+            tbody td{
+                padding: 1rem;border-bottom:1px solid var(--border);
+                vertical-align:top;font-size:1rem;line-height:1.45;color:var(--text);
+                background:#ffffff;
+            }
+            tbody tr:nth-child(even) td{background:#f9fafb;}
+            tbody tr:last-child td{border-bottom:none;}
+
+            .pill{
+                display:inline-flex;padding:0.15rem 0.55rem;border-radius:999px;
+                background:rgba(37,99,235,0.10);color:#1d4ed8;font-size:0.75rem;white-space:nowrap;
+            }
+
+            .copy-btn{
+                border:1px solid #d1d5db;background:#ffffff;color:var(--text);
+                font-size:0.75rem;padding:0.2rem 0.55rem;border-radius:999px;
+                cursor:pointer;margin-left:0.4rem;
+            }
+            .copy-btn:hover{border-color:#9ca3af;background:#f3f4f6;}
+
+            .empty{padding:1.2rem;color:var(--muted);background:#ffffff;}
+            .muted{color:var(--muted);font-size:0.85rem}
+
+            .pagination {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        align-items: center;
+        font-size: 0.9rem;
+    }
+
+    .pagination a ,.pagination span{
+    padding: 0.35rem 0.65rem;
     border: 1px solid #d1d5db;
-}
-
-.date-filter span {
-    font-size: 0.8rem;
-    color: #6b7280;
-}
-        :root{
-            /* light / white theme */
-            --bg:#f3f4f8;
-            --card:#ffffff;
-            --border:#e5e7eb;
-            --text:#111827;
-            --muted:#6b7280;
-            --head:#f9fafb;
-            --accent:#2563eb;
-        }
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{
-            font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
-            background:var(--bg);
-            color:var(--text);
-            min-height:100vh;
-            padding:2rem 1rem;
-        }
-        .wrap{max-width:1300px;margin:0 auto;}
-        .header{
-            display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
-            margin-bottom:0.8rem;flex-wrap:wrap;
-        }
-        .header h2{font-size:1.5rem;letter-spacing:-0.02em;color:var(--text);}
-        .header p{color:var(--muted);font-size:0.9rem;margin-top:0.25rem}
-       .toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between; /* same spacing */
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-/* LEFT SIDE */
-.toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex: 1;   /* 🔥 ADD THIS */
-}
-/* Search grows nicely */
-.search {
-    flex: 1;                 /* 🔥 THIS is the key */
-    padding: 0.35rem 0.6rem;
     border-radius: 6px;
-    border: 1px solid #d1d5db;
-    background: #ffffff;
+    text-decoration: none;
     color: #111827;
-    font-size: 0.85rem;
+    background: #fff;
+    }
+.pagination a:hover {
+    background: #f3f4f6;
+}
+.search-form {
+    flex: 1;
+       display: flex;
 }
 
-/* RIGHT SIDE stays */
-.date-filter {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+
+.pagination .active {
+    background: #e5e7eb;
+    font-weight: 600;
+    border: 1px solid #9ca3af;
 }
 
-        .search::placeholder{color:var(--muted)}
-        .count{color:var(--muted);font-size:0.85rem;align-self:center;white-space:nowrap;}
+.search {
+    width: 100%;   /* 🔥 ADD THIS */
+}
 
-        .table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(15,23,42,0.08);}
-        .table-wrap{width:100%;overflow:auto;}
-        table{width:100%;border-collapse:collapse;min-width:1200px;}
+.pagination .dots {
+    border: none;
+    background: transparent;
+    padding: 0 0.3rem;
+}
+        </style>
+    </head>
 
-        thead th{
-            background:var(--head);color:var(--muted);
-            font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;
-            padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);
-            position:sticky;top:0px;z-index:5;
-        }
-
-        tbody td{
-            padding:0.85rem 1rem;border-bottom:1px solid var(--border);
-            vertical-align:top;font-size:0.92rem;line-height:1.45;color:var(--text);
-            background:#ffffff;
-        }
-        tbody tr:nth-child(even) td{background:#f9fafb;}
-        tbody tr:last-child td{border-bottom:none;}
-
-        .pill{
-            display:inline-flex;padding:0.15rem 0.55rem;border-radius:999px;
-            background:rgba(37,99,235,0.10);color:#1d4ed8;font-size:0.75rem;white-space:nowrap;
-        }
-
-        .copy-btn{
-            border:1px solid #d1d5db;background:#ffffff;color:var(--text);
-            font-size:0.75rem;padding:0.2rem 0.55rem;border-radius:999px;
-            cursor:pointer;margin-left:0.4rem;
-        }
-        .copy-btn:hover{border-color:#9ca3af;background:#f3f4f6;}
-
-        .empty{padding:1.2rem;color:var(--muted);background:#ffffff;}
-        .muted{color:var(--muted);font-size:0.85rem}
-    </style>
-</head>
-
-<body>
-<div class="wrap">
-    <div class="header">
-        <div>
-            <h2>User Feedback</h2>
+    <body>
+    <div class="wrap">
+        <div class="header">
+            <div>
+                <h2>User Feedback</h2>
+            </div>
         </div>
+
+      <div class="toolbar">
+
+        <!-- LEFT -->
+        <div class="toolbar-left">
+            <form method="GET" class="search-form">
+    <input
+        name="q"
+        id="searchInput"
+        class="search"
+        type="search"
+        placeholder="Search by name or seminar"
+        value="{{ query|default_if_none:'' }}"
+          oninput="handleSearch(this)"
+    />
+</form>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="date-filter">
+            <input type="date" id="fromDate">
+            <span>to</span>
+            <input type="date" id="toDate">
+        </div>
+
     </div>
+        <div class="table-card">
 
-  <div class="toolbar">
+            <div class="table-wrap">
 
-    <!-- LEFT -->
-    <div class="toolbar-left">
-        <input
-            id="searchInput"
-            class="search"
-            type="search"
-            placeholder="Search by student email"
-        />
-    </div>
+                <table id="feedbackTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student Name</th>
+                            <th>Student Email</th>
+                            <th>Seminar</th>
+                            <th>Answer 1</th>
+                            <th>Answer 2</th>
+                            <th>Answer 3</th>
+                            <th>Answer 4</th>
+                            <th>Answer 5</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in feedbacks %}
+                        <tr data-name="{{ forloop.counter }}"
+                                data-name="{{ f.student_name |lower}}"
+                            data-email="{{ f.student_email|lower }}"
+                               data-date="{{ f.submitted_at |date:'Y-m-d' }}"
+                            data-topic="{{ f.seminar.topic|lower }}"
+                            data-q1="{{ f.q1|lower }}"
+                            data-q2="{{ f.q2|lower }}"
+                            data-q3="{{ f.q3|lower }}"
+                            data-q4="{{ f.q4|lower }}"
+                            data-q5="{{ f.q5|lower }}"
+                        >
+<td>{{ forloop.counter0|add:page_obj.start_index }}</td>                            <td>{{ f.student_name }}</td>
+                            <td>
+                                <span>{{ f.student_email }}</span>
 
-    <!-- RIGHT -->
-    <div class="date-filter">
-        <input type="date" id="fromDate">
-        <span>to</span>
-        <input type="date" id="toDate">
-    </div>
-
-</div>
-    <div class="table-card">
-        <div class="table-wrap">
-            <table id="feedbackTable">
-                <thead>
-                    <tr>
-                        <th>Student Email</th>
-                        <th>Seminar</th>
-                        <th>Answer 1</th>
-                        <th>Answer 2</th>
-                        <th>Answer 3</th>
-                        <th>Answer 4</th>
-                        <th>Answer 5</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for f in feedbacks %}
-                    <tr
-                        data-email="{{ f.student_email|lower }}"
-                           data-date="{{ f.created_at|date:'Y-m-d' }}"
-                        data-topic="{{ f.seminar.topic|lower }}"
-                        data-q1="{{ f.q1|lower }}"
-                        data-q2="{{ f.q2|lower }}"
-                        data-q3="{{ f.q3|lower }}"
-                        data-q4="{{ f.q4|lower }}"
-                        data-q5="{{ f.q5|lower }}"
-                    >
-                        <td>
-                            <span>{{ f.student_email }}</span>
-
-                        </td>
-                        <td><span class="pill">{{ f.seminar.topic }}</span></td>
-                        <td>{{ f.q1 }}</td>
-                        <td>{{ f.q2 }}</td>
-                        <td>{{ f.q3 }}</td>
-                        <td>{{ f.q4 }}</td>
-                        <td>{{ f.q5 }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="empty">No feedback found.</td>
-                    </tr>
-                    {% endfor %}
-                <tr id="noResultRow" style="display:none;">
-    <td colspan="7" class="empty">
-        No result found for your search.
-    </td>
+                            </td>
+                            <td><span class="pill">{{ f.seminar.topic }}</span></td>
+                            <td>{{ f.q1 }}</td>
+                            <td>{{ f.q2 }}</td>
+                            <td>{{ f.q3 }}</td>
+                            <td>{{ f.q4 }}</td>
+                            <td>{{ f.q5 }}</td>
+                        </tr>
+                       {% empty %}
+<tr id="emptyRow">
+    <td colspan="8" class="empty">No result found for your search.</td>
 </tr>
-                </tbody>
-            </table>
+{% endfor %}
+
+                    </tbody>
+                </table>
+                 <div class="pagination">
+
+    <!-- PREVIOUS -->
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query|default_if_none:'' }}">Previous</a>
+    {% endif %}
+
+    <!-- PAGE NUMBERS -->
+    {% for num in page_obj.paginator.page_range %}
+
+        {% if num == page_obj.number %}
+            <span class="active">{{ num }}</span>
+
+        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+            <a href="?page={{ num }}&q={{ query|default_if_none:'' }}">{{ num }}</a>
+
+        {% elif num == 1 or num == page_obj.paginator.num_pages %}
+            <a href="?page={{ num }}&q={{ query|default_if_none:'' }}">{{ num }}</a>
+
+        {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+            <span class="dots">...</span>
+        {% endif %}
+
+    {% endfor %}
+
+    <!-- NEXT -->
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query|default_if_none:'' }}">Next</a>
+    {% endif %}
+
+</div>
+            </div>
         </div>
+
+        <p class="muted" style="margin-top:0.75rem;">
+
+        </p>
     </div>
 
-    <p class="muted" style="margin-top:0.75rem;">
+    <script>
 
-    </p>
-</div>
+function handleSearch(input) {
+    const value = input.value.trim();
 
-<script>
+    // If empty → reload without query
+    if (value === "") {
+        window.location.href = window.location.pathname;
+        return;
+    }
+
+    clearTimeout(window.searchTimer);
+    window.searchTimer = setTimeout(() => {
+        input.form.submit();
+    }, 400);
+}
+
 (function () {
     const table = document.getElementById('feedbackTable');
-    const search = document.getElementById('searchInput');
     const fromDate = document.getElementById('fromDate');
     const toDate = document.getElementById('toDate');
-
 
     if (!table) return;
 
     const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
 
-
-    function toggleNoResult(count) {
-        const noRow = document.getElementById('noResultRow');
-        if (!noRow) return;
-        noRow.style.display = count === 0 ? '' : 'none';
-    }
-
     function filterRows() {
-        const q = (search.value || '').toLowerCase().trim();
         const from = fromDate.value;
         const to = toDate.value;
 
-        let visible = 0;
-
         rows.forEach(row => {
-            const email = row.dataset.email || '';
-            const date = row.dataset.date || '';
+            const date = row.dataset.date || "";
 
-            // 🔥 ONLY EMAIL SEARCH
-            let matchText = !q || email.includes(q);
+            let match = true;
 
-            let matchDate = true;
+            if (from) match = match && (date >= from);
+            if (to) match = match && (date <= to);
 
-            if (from) matchDate = matchDate && (date >= from);
-            if (to) matchDate = matchDate && (date <= to);
-
-            const show = matchText && matchDate;
-
-            row.style.display = show ? '' : 'none';
-
-            if (show) visible++;
+            row.style.display = match ? "" : "none";
         });
-
-
-        toggleNoResult(visible);
     }
 
-    search.addEventListener('input', filterRows);
     fromDate.addEventListener('change', filterRows);
     toDate.addEventListener('change', filterRows);
-
-    filterRows();
 })();
 </script>
-</body>
-</html>
-{% endblock %}
+    </body>
+    </html>
+    {% endblock %}

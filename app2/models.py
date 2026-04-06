@@ -16,8 +16,7 @@ class Admin(models.Model):
 class Seminar(models.Model):
     topic = models.CharField(max_length=200)
     faculty = models.CharField(max_length=100)
-    date = models.DateField()
-    time = models.TimeField()
+    datetime = models.DateTimeField()
     total_students = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     led_by = models.CharField(max_length=100,default='None')

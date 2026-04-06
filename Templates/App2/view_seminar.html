@@ -24,7 +24,8 @@
             </div>
             <div class="seminar-field">
                 <span class="label">Date</span>
-                <span class="value">{{ seminar.date|date:"Y-m-d" }}</span>
+                <span class="value">{{ seminar.datetime|date:"Y-m-d" }}
+{{ seminar.datetime|time:"H:i" }}</span>
             </div>
             <div class="seminar-field">
     <span class="label">Feedback Submitted</span>
@@ -37,10 +38,7 @@
     <span class="label">Remaining </span>
     <span class="value">{{ remaining_seats }}</span>
 </div>
-            <div class="seminar-field">
-                <span class="label">Time</span>
-                <span class="value">{{ seminar.time }}</span>
-            </div>
+
             <div class="seminar-field">
                 <span class="label">Total Students</span>
                 <span class="value">{{ seminar.total_students }}</span>
@@ -62,16 +60,23 @@
 {% block extra_head %}
 <style>
 .seminar-details {
-    margin-top:1rem;
+    display: flex;              /* 🔥 REQUIRED */
+    justify-content: center;    /* horizontal center */
+    align-items: center;    /* slightly top aligned */
+    min-height: 100vh;          /* full screen height */
+    padding-top: 4rem;
+
 }
 
 .seminar-card {
     background:#ffffff;
     border:1px solid #e5e7eb;
-    border-radius:12px;
-    padding:1.5rem 1.6rem;
-    box-shadow:0 10px 25px rgba(15,23,42,0.08);
+    border-radius:14px;
+    padding:2rem 2.2rem;
+    box-shadow:0 10px 30px rgba(15,23,42,0.08);
     max-width:720px;
+    width:100%;
+    height:400px;
 }
 
 .seminar-header {
@@ -83,12 +88,12 @@
 }
 
 .seminar-title {
-    font-size:1.35rem;
+    font-size:1.85rem;
     color:#111827;
 }
 
 .seminar-subtitle {
-    font-size:0.9rem;
+    font-size:1.2rem;
     color:#6b7280;
     margin-top:0.2rem;
 }
@@ -96,7 +101,7 @@
 .seminar-grid {
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:0.85rem 1.5rem;
+    gap:1.2rem 2rem;
     margin-bottom:1.3rem;
 }
 
@@ -104,17 +109,19 @@
     display:flex;
     flex-direction:column;
     gap:0.2rem;
+
+
 }
 
 .seminar-field .label {
-    font-size:0.8rem;
+    font-size:1rem;
     text-transform:uppercase;
     letter-spacing:0.06em;
     color:#9ca3af;
 }
 
 .seminar-field .value {
-    font-size:0.95rem;
+    font-size:1rem;
     color:#111827;
 }
 
