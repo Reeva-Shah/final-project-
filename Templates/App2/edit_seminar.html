@@ -1,177 +1,177 @@
-{% extends "base.html" %}
+    {% extends "base.html" %}
 
-{% block title %}Edit Seminar{% endblock %}
+    {% block title %}Edit Seminar{% endblock %}
 
-{% block content %}
-<section class="seminar-details">
-    <div class="seminar-card">
-        <div class="seminar-header">
-            <div>
-                <h2 class="seminar-title">Edit Seminar</h2>
-                <p class="seminar-subtitle">Update seminar details.</p>
+    {% block content %}
+    <section class="seminar-details">
+        <div class="seminar-card">
+            <div class="seminar-header">
+                <div>
+                    <h2 class="seminar-title">Edit Seminar</h2>
+                    <p class="seminar-subtitle">Update seminar details.</p>
+                </div>
+                <a href="{% url 'seminar_list' %}" class="btn-secondary">Back to list</a>
             </div>
-            <a href="{% url 'seminar_list' %}" class="btn-secondary">Back to list</a>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="seminar-grid">
+
+                    <div class="seminar-field">
+                        <span class="label">Topic</span>
+                        <input type="text" name="topic" value="{{ seminar.topic }}">
+                    </div>
+
+                    <div class="seminar-field">
+                        <span class="label">Faculty</span>
+                        <input type="text" name="faculty" value="{{ seminar.faculty }}">
+                    </div>
+
+                  <div class="seminar-field">
+        <span class="label">Date & Time</span>
+        <input type="datetime-local" name="datetime"
+               value="{{ seminar.datetime|date:'Y-m-d\\TH:i' }}">
+                    <div class="seminar-field">
+                        <span class="label">Total Students</span>
+                        <input type="number" name="total_students" value="{{ seminar.total_students }}">
+                    </div>
+                  </div>
+
+                    <div class="seminar-field">
+                        <span class="label">conducted  By</span>
+                        <input type="text" name="led_by" value="{{ seminar.led_by }}">
+                    </div>
+
+                </div>
+
+                <div class="seminar-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <a href="{% url 'seminar_list' %}" class="btn-secondary">Cancel</a>
+                </div>
+
+            </form>
         </div>
+    </section>
+    {% endblock %}
 
-        <form method="POST">
-            {% csrf_token %}
+    {% block extra_head %}
+    <style>
+    .seminar-details {
+           display: flex;              /* 🔥 REQUIRED */
+            justify-content: center;    /* horizontal center */
+            align-items: center;
+        padding-top: 4rem;      /* vertical center */
+            min-height: 100vh;          /* full screen height */
+            padding: 1rem;
 
-            <div class="seminar-grid">
+    }
 
-                <div class="seminar-field">
-                    <span class="label">Topic</span>
-                    <input type="text" name="topic" value="{{ seminar.topic }}">
-                </div>
+    .seminar-card {
+        background:#ffffff;
+        border:1px solid #e5e7eb;
+        border-radius:12px;
+        padding:1.5rem 1.6rem;
+        box-shadow:0 10px 25px rgba(15,23,42,0.08);
+        max-width:720px;
+        width:100%;
+        height:400px;
+    }
 
-                <div class="seminar-field">
-                    <span class="label">Faculty</span>
-                    <input type="text" name="faculty" value="{{ seminar.faculty }}">
-                </div>
+    .seminar-header {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:1rem;
+        margin-bottom:1.25rem;
+    }
 
-              <div class="seminar-field">
-    <span class="label">Date & Time</span>
-    <input type="datetime-local" name="datetime"
-           value="{{ seminar.date|date:'Y-m-d' }}T{{ seminar.time|time:'H:i' }}">
-</div>
-                <div class="seminar-field">
-                    <span class="label">Total Students</span>
-                    <input type="number" name="total_students" value="{{ seminar.total_students }}">
-                </div>
+    .seminar-title {
+        font-size:1.65rem;
+        color:#111827;
+    }
 
-                <div class="seminar-field">
-                    <span class="label">conducted  By</span>
-                    <input type="text" name="led_by" value="{{ seminar.led_by }}">
-                </div>
+    .seminar-subtitle {
+        font-size:1rem;
+        color:#6b7280;
+        margin-top:0.2rem;
+    }
 
-            </div>
+    .seminar-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+        gap:0.85rem 1.5rem;
+        margin-bottom:1.3rem;
+    }
 
-            <div class="seminar-actions">
-                <button type="submit" class="btn-primary">Save Changes</button>
-                <a href="{% url 'seminar_list' %}" class="btn-secondary">Cancel</a>
-            </div>
+    .seminar-field {
+        display:flex;
+        flex-direction:column;
+        gap:0.2rem;
+    }
 
-        </form>
-    </div>
-</section>
-{% endblock %}
+    .seminar-field .label {
+        font-size:1rem;
+        text-transform:uppercase;
+        letter-spacing:0.06em;
+        color:#9ca3af;
+    }
 
-{% block extra_head %}
-<style>
-.seminar-details {
-       display: flex;              /* 🔥 REQUIRED */
-        justify-content: center;    /* horizontal center */
-        align-items: center;
-    padding-top: 4rem;      /* vertical center */
-        min-height: 100vh;          /* full screen height */
-        padding: 1rem;
+    /* INPUT STYLE (IMPORTANT FOR CONSISTENCY) */
+    .seminar-field input {
+        padding:0.45rem 0.6rem;
+        border-radius:6px;
+        border:1px solid #d1d5db;
+        font-size:1rem;
+        color:#111827;
+        background:#ffffff;
+    }
 
-}
+    .seminar-field input:focus {
+        outline:none;
+        border-color:#2563eb;
+        box-shadow:0 0 0 2px rgba(37,99,235,0.15);
+    }
 
-.seminar-card {
-    background:#ffffff;
-    border:1px solid #e5e7eb;
-    border-radius:12px;
-    padding:1.5rem 1.6rem;
-    box-shadow:0 10px 25px rgba(15,23,42,0.08);
-    max-width:720px;
-    width:100%;
-    height:400px;
-}
+    .seminar-actions {
+        display:flex;
+        gap:0.6rem;
+        flex-wrap:wrap;
+        margin-top:0.5rem;
+    }
 
-.seminar-header {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:1rem;
-    margin-bottom:1.25rem;
-}
+    .btn-primary,
+    .btn-secondary {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:0.55rem 1.1rem;
+        border-radius:999px;
+        font-size:0.85rem;
+        font-weight:600;
+        text-decoration:none;
+        cursor:pointer;
+        border:1px solid transparent;
+    }
 
-.seminar-title {
-    font-size:1.65rem;
-    color:#111827;
-}
+    .btn-primary {
+        background:#2563eb;
+        border-color:#2563eb;
+        color:#ffffff;
+    }
 
-.seminar-subtitle {
-    font-size:1rem;
-    color:#6b7280;
-    margin-top:0.2rem;
-}
+    .btn-primary:hover {
+        background:#1d4ed8;
+    }
 
-.seminar-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:0.85rem 1.5rem;
-    margin-bottom:1.3rem;
-}
+    .btn-secondary {
+        background:#ffffff;
+        border-color:#d1d5db;
+        color:#374151;
+    }
 
-.seminar-field {
-    display:flex;
-    flex-direction:column;
-    gap:0.2rem;
-}
-
-.seminar-field .label {
-    font-size:1rem;
-    text-transform:uppercase;
-    letter-spacing:0.06em;
-    color:#9ca3af;
-}
-
-/* INPUT STYLE (IMPORTANT FOR CONSISTENCY) */
-.seminar-field input {
-    padding:0.45rem 0.6rem;
-    border-radius:6px;
-    border:1px solid #d1d5db;
-    font-size:1rem;
-    color:#111827;
-    background:#ffffff;
-}
-
-.seminar-field input:focus {
-    outline:none;
-    border-color:#2563eb;
-    box-shadow:0 0 0 2px rgba(37,99,235,0.15);
-}
-
-.seminar-actions {
-    display:flex;
-    gap:0.6rem;
-    flex-wrap:wrap;
-    margin-top:0.5rem;
-}
-
-.btn-primary,
-.btn-secondary {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:0.55rem 1.1rem;
-    border-radius:999px;
-    font-size:0.85rem;
-    font-weight:600;
-    text-decoration:none;
-    cursor:pointer;
-    border:1px solid transparent;
-}
-
-.btn-primary {
-    background:#2563eb;
-    border-color:#2563eb;
-    color:#ffffff;
-}
-
-.btn-primary:hover {
-    background:#1d4ed8;
-}
-
-.btn-secondary {
-    background:#ffffff;
-    border-color:#d1d5db;
-    color:#374151;
-}
-
-.btn-secondary:hover {
-    background:#f3f4f6;
-}
-</style>
-{% endblock %}
+    .btn-secondary:hover {
+        background:#f3f4f6;
+    }
+    </style>
+    {% endblock %}

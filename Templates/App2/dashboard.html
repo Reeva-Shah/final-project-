@@ -155,21 +155,55 @@ tr:hover {
 </style>
 {% endblock %}
 {% block content %}
+{% if messages %}
+    {% for message in messages %}
+        <div style="
+                padding:0.7rem 1rem;
+                margin-bottom:1rem;
+                border-radius:8px;
+                font-size:0.85rem;
+                {% if message.tags == 'error' %}
+                    background:#fee2e2;
+                    color:#b91c1c;
+                    border:1px solid #fecaca;
+                {% else %}
+                    background:#dcfce7;
+                    color:#166534;
+                    border:1px solid #bbf7d0;
+                {% endif %}
+            ">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
 
 
-    <div class="page-header">
+    <div class="page-header" style="display:flex; justify-content:space-between; align-items:center;">
+
+    <div>
         <h1>Latest Seminar Overview</h1>
         {% if seminar_data %}
-            <p><strong>Seminar:</strong> {{ seminar_data.seminar.topic }} |
-               <strong>Date:</strong> {{ seminar_data.seminar.datetime|date:"Y-m-d" }}
-<strong>Time:</strong> {{ seminar_data.seminar.datetime|time:"H:i" }}
-               <strong>Faculty:</strong> {{ seminar_data.seminar.faculty }} |
-               <strong>Led By:</strong> {{ seminar_data.seminar.led_by }}</p>
+            <p>
+                <strong>Seminar:</strong> {{ seminar_data.seminar.topic }} |
+                <strong>Date:</strong> {{ seminar_data.seminar.datetime|date:"Y-m-d" }}
+                <strong>Time:</strong> {{ seminar_data.seminar.datetime|time:"H:i" }}
+                <strong>Faculty:</strong> {{ seminar_data.seminar.faculty }} |
+                <strong>Led By:</strong> {{ seminar_data.seminar.led_by }}
+            </p>
         {% else %}
             <p>No seminars available.</p>
         {% endif %}
     </div>
 
+    <!-- Welcome Admin -->
+    <div style="text-align:right;">
+        <span style="font-size:0.85rem; color:#6b7280;">
+            Welcome,
+            <strong style="color:#2563eb;">{{ current_admin }}</strong>
+        </span>
+    </div>
+
+</div>
     {% if seminar_data %}
     <div class="cards-wrapper">
         <div class="card">

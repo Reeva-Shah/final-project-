@@ -24,7 +24,28 @@
         border-radius: 6px;
         border: 1px solid #d1d5db;
     }
+/* 🔥 KEEP EVERYTHING IN ONE LINE */
+thead th,
+tbody td {
+    white-space: nowrap;
+    text-align: center;
+    vertical-align: middle;
+}
 
+/* 🔥 FIX COLUMN WIDTHS */
+th:nth-child(1), td:nth-child(1) { width: 60px; }   /* ID */
+th:nth-child(2), td:nth-child(2) { width: 150px; }  /* Name */
+th:nth-child(3), td:nth-child(3) { width: 220px; }  /* Email */
+th:nth-child(4), td:nth-child(4) { width: 190px; }  /* Submitted At */
+th:nth-child(5), td:nth-child(5) { width: 160px; }  /* Seminar */
+
+th:nth-child(6), td:nth-child(6),
+th:nth-child(7), td:nth-child(7),
+th:nth-child(8), td:nth-child(8),
+th:nth-child(9), td:nth-child(9),
+th:nth-child(10), td:nth-child(10) {
+    width: 140px;
+}
     .date-filter span {
         font-size: 0.8rem;
         color: #6b7280;
@@ -174,18 +195,25 @@
     </head>
 
     <body>
-    <div class="wrap">
-        <div class="header">
-            <div>
-                <h2>User Feedback</h2>
-            </div>
-        </div>
+   <div class="header">
+    <div>
+        <h2>User Feedback</h2>
+    </div>
+
+    <!-- ✅ Welcome Admin -->
+    <div style="text-align:right;">
+        <span style="font-size:0.9rem; color:#6b7280;">
+            Welcome,
+            <strong style="color:#2563eb;">{{ current_admin }}</strong>
+        </span>
+    </div>
+</div>
 
       <div class="toolbar">
 
         <!-- LEFT -->
         <div class="toolbar-left">
-            <form method="GET" class="search-form">
+<form class="search-form" onsubmit="return false;">
     <input
         name="q"
         id="searchInput"
@@ -193,7 +221,6 @@
         type="search"
         placeholder="Search by name or seminar"
         value="{{ query|default_if_none:'' }}"
-          oninput="handleSearch(this)"
     />
 </form>
         </div>
@@ -216,6 +243,7 @@
                             <th>ID</th>
                             <th>Student Name</th>
                             <th>Student Email</th>
+                            <th>Submitted At</th>
                             <th>Seminar</th>
                             <th>Answer 1</th>
                             <th>Answer 2</th>
@@ -226,11 +254,10 @@
                     </thead>
                     <tbody>
                         {% for f in feedbacks %}
-                        <tr data-name="{{ forloop.counter }}"
-                                data-name="{{ f.student_name |lower}}"
-                            data-email="{{ f.student_email|lower }}"
-                               data-date="{{ f.submitted_at |date:'Y-m-d' }}"
-                            data-topic="{{ f.seminar.topic|lower }}"
+                        <tr   data-name="{{ f.student_name|lower }}"
+    data-email="{{ f.student_email|lower }}"
+    data-date="{{ f.submitted_at|date:'Y-m-d' }}"
+    data-topic="{{ f.seminar.topic|lower }}"
                             data-q1="{{ f.q1|lower }}"
                             data-q2="{{ f.q2|lower }}"
                             data-q3="{{ f.q3|lower }}"
@@ -242,7 +269,9 @@
                                 <span>{{ f.student_email }}</span>
 
                             </td>
+                              <td>{{ f.submitted_at|date:"d M Y, h:i A" }}</td>
                             <td><span class="pill">{{ f.seminar.topic }}</span></td>
+
                             <td>{{ f.q1 }}</td>
                             <td>{{ f.q2 }}</td>
                             <td>{{ f.q3 }}</td>
@@ -296,51 +325,62 @@
         </p>
     </div>
 
-    <script>
+<script>
+const searchInput = document.getElementById("searchInput");
+const fromDateInput = document.getElementById("fromDate");
+const toDateInput = document.getElementById("toDate");
 
-function handleSearch(input) {
-    const value = input.value.trim();
+const table = document.getElementById("feedbackTable");
+const rows = table.querySelectorAll("tbody tr[data-email]");
+const emptyRow = document.getElementById("emptyRow");
 
-    // If empty → reload without query
-    if (value === "") {
-        window.location.href = window.location.pathname;
-        return;
+// 🔥 Attach events
+searchInput.addEventListener("input", filterTable);
+fromDateInput.addEventListener("change", filterTable);
+toDateInput.addEventListener("change", filterTable);
+
+function filterTable() {
+    const query = searchInput.value.toLowerCase().trim();
+    const fromDate = fromDateInput.value;
+    const toDate = toDateInput.value;
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const name = row.dataset.name || "";
+        const email = row.dataset.email || "";
+        const topic = row.dataset.topic || "";
+        const rowDate = row.dataset.date || "";
+
+        // 🔍 SEARCH FILTER
+        const matchesSearch =
+            name.includes(query) ||
+            email.includes(query) ||
+            topic.includes(query);
+
+        // 📅 DATE FILTER
+        let matchesDate = true;
+
+        if (fromDate && rowDate < fromDate) {
+            matchesDate = false;
+        }
+
+        if (toDate && rowDate > toDate) {
+            matchesDate = false;
+        }
+
+        const show = matchesSearch && matchesDate;
+
+        row.style.display = show ? "" : "none";
+
+        if (show) visibleCount++;
+    });
+
+    // ❗ Handle empty state
+    if (emptyRow) {
+        emptyRow.style.display = visibleCount === 0 ? "" : "none";
     }
-
-    clearTimeout(window.searchTimer);
-    window.searchTimer = setTimeout(() => {
-        input.form.submit();
-    }, 400);
 }
-
-(function () {
-    const table = document.getElementById('feedbackTable');
-    const fromDate = document.getElementById('fromDate');
-    const toDate = document.getElementById('toDate');
-
-    if (!table) return;
-
-    const rows = Array.from(table.querySelectorAll('tbody tr[data-email]'));
-
-    function filterRows() {
-        const from = fromDate.value;
-        const to = toDate.value;
-
-        rows.forEach(row => {
-            const date = row.dataset.date || "";
-
-            let match = true;
-
-            if (from) match = match && (date >= from);
-            if (to) match = match && (date <= to);
-
-            row.style.display = match ? "" : "none";
-        });
-    }
-
-    fromDate.addEventListener('change', filterRows);
-    toDate.addEventListener('change', filterRows);
-})();
 </script>
     </body>
     </html>

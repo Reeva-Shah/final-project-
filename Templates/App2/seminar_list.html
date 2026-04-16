@@ -26,26 +26,23 @@
             </div>
         {% endfor %}
     {% endif %}
-            <div class="seminar-header">
-                <div>
-                    <h2 class="seminar-title">Seminar List</h2>
-                </div>
+        <div class="seminar-header">
+    <h2 class="seminar-title">Seminar List</h2>
 
-
-
-                {#<a href="{% url 'create_seminar' %}" class="btn-primary">+ Create Seminar</a> #}
-            </div>
+    <div class="welcome-box">
+        Welcome,
+        <strong style="color:#2563eb;">{{ current_admin }}</strong>
+    </div>
+</div>
 
             <div class="seminar-toolbar">
-       <form method="GET" class="search-form">
-    <input
+<form class="search-form" onsubmit="return false;">    <input
         name="q"
         id="seminarSearch"
         class="seminar-search"
         type="search"
         placeholder="Search topic or faculty..."
         value="{{ query|default_if_none:'' }}"
-        oninput="handleSearch(this)"
     >
 </form>
 
@@ -57,8 +54,7 @@
         </div>
 
         <span class="seminar-count">
-            Total: {{ seminars|length }} seminar{{ seminars|length|pluralize }}
-        </span>
+Total: {{ total_count }} seminar{{ total_count|pluralize }}        </span>
     </div>
 
             <div class="seminar-table-wrap">
@@ -78,80 +74,75 @@
                         </tr>
                     </thead>
 
-                    <tbody>
-                        {% for seminar in seminars %}
+                   <tbody>
 
-                        <tr
-                            data-topic="{{ seminar.topic|lower }}"
-                            data-faculty="{{ seminar.faculty|lower }}"
-                           data-date="{{ seminar.date|date:'Y-m-d' }}"                    >
-                            <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-                            <td>{{ seminar.topic }}</td>
-                            <td>{{ seminar.faculty }}</td>
-                            <td>{{ seminar.datetime|date:"Y-m-d" }} </td>
-    <td>{{ seminar.datetime|time:"H:i" }}</td>
+{% if total_count == 0 %}
+<tr>
+    <td colspan="7" class="seminar-empty">
+        🚫 No seminars to show.
+    </td>
+</tr>
 
-                            <td>{{ seminar.total_students }}</td>
+{% else %}
+    {% for seminar in seminars %}
+    <tr
+        data-topic="{{ seminar.topic|lower }}"
+        data-faculty="{{ seminar.faculty|lower }}"
+        data-date="{{ seminar.datetime|date:'Y-m-d' }}"
+    >
+        <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+        <td>{{ seminar.topic }}</td>
+        <td>{{ seminar.faculty }}</td>
+        <td>{{ seminar.datetime|date:"Y-m-d" }}</td>
+        <td>{{ seminar.datetime|time:"H:i" }}</td>
+        <td>{{ seminar.total_students }}</td>
 
-                            <td class="seminar-actions">
-                                <a href="{% url 'view_seminar' seminar.id %}" class="link-small">View</a>
-                                <span class="divider">·</span>
-                                <a href="{% url 'edit_seminar' seminar.id %}" class="link-small">Edit</a>
-                                <span class="divider">·</span>
-                           <button type="button"
-        class="link-small link-danger delete-btn"
-        data-id="{{ seminar.id }}"
-        data-name="{{ seminar.topic }}"
-        style="background:none;border:none;cursor:pointer;">
-        Delete
-    </button>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="7" class="seminar-empty">
-                                No seminars found.
-                            {#    <a href="{% url 'create_seminar' %}">Create the first seminar</a>.
-                            #} </td>
-                        </tr>
-                        {% endfor %}
-                       <tr id="noResultRow" style="display:none;">
-        <td colspan="7" class="seminar-empty">
-            No seminar found for your search.
+        <td class="seminar-actions">
+            <a href="{% url 'view_seminar' seminar.id %}" class="link-small">View</a>
+            <span class="divider">·</span>
+            <a href="{% url 'edit_seminar' seminar.id %}" class="link-small">Edit</a>
+            <span class="divider">·</span>
+
+            <button type="button"
+                class="link-small link-danger delete-btn"
+                data-id="{{ seminar.id }}"
+                data-name="{{ seminar.topic }}"
+                style="background:none;border:none;cursor:pointer;">
+                Delete
+            </button>
         </td>
     </tr>
-                    </tbody>
+    {% endfor %}
+{% endif %}
+
+<tr id="noResultRow" style="display:none;">
+    <td colspan="7" class="seminar-empty">
+        No seminar found for your search.
+    </td>
+</tr>
+
+</tbody>
                 </table>
-                <div class="pagination">
+{% if page_obj and total_count > 0 %}<div class="pagination">
 
-    <!-- PREVIOUS -->
     {% if page_obj.has_previous %}
-<a href="?page={{ page_obj.previous_page_number }}&q={{ query|default_if_none:'' }}">Previous</a>    {% endif %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query|default_if_none:'' }}">Previous</a>
+    {% endif %}
 
-    <!-- PAGE NUMBERS -->
     {% for num in page_obj.paginator.page_range %}
-
         {% if num == page_obj.number %}
             <span class="active">{{ num }}</span>
-
-        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
-            <a href="?page={{ num }}">{{ num }}</a>
-
-        {% elif num == 1 or num == page_obj.paginator.num_pages %}
-            <a href="?page={{ num }}">{{ num }}</a>
-
-        {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
-            <span class="dots">...</span>
+        {% else %}
+            <a href="?page={{ num }}&q={{ query|default_if_none:'' }}">{{ num }}</a>
         {% endif %}
-
     {% endfor %}
 
-    <!-- NEXT -->
     {% if page_obj.has_next %}
-<a href="?page={{ page_obj.next_page_number }}&q={{ query|default_if_none:'' }}">Next</a>    {% endif %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query|default_if_none:'' }}">Next</a>
+    {% endif %}
 
 </div>
-            </div>
+{% endif %}
         </section>
       <div id="deleteModal" class="modal">
         <div class="modal-content">
@@ -201,7 +192,25 @@
         align-items: center;
         gap: 0.4rem;
     }
+.seminar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
 
+/* LEFT SIDE (title) */
+.seminar-header h2 {
+    margin: 0;
+}
+
+/* RIGHT SIDE (welcome) */
+.seminar-header .welcome-box {
+    font-size: 0.9rem;
+    color: #6b7280;
+    white-space: nowrap;
+}
     .date-filter input {
         padding: 0.35rem 0.5rem;
         font-size: 1rem;
@@ -465,47 +474,95 @@
         {% endblock %}
 
         {% block extra_script %}
-    <script>
+   <script>
 
-        function handleSearch(input) {
-    const value = input.value.trim();
+(function () {
 
-    // if empty → reload page without filter
-    if (value === "") {
-        window.location.href = window.location.pathname;
-        return;
+    // ================= DELETE MODAL =================
+    const modal = document.getElementById("deleteModal");
+    const deleteText = document.getElementById("deleteText");
+    const confirmBtn = document.getElementById("confirmDelete");
+    const cancelBtn = document.getElementById("cancelDelete");
+    const deleteForm = document.getElementById("deleteForm");
+
+    let deleteUrl = "";
+
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
+
+            deleteUrl = `/delete_seminar/${id}/`;
+
+            deleteText.innerText = `Are you sure you want to delete seminar "${name}"?`;
+            modal.style.display = "flex";
+        });
+    });
+
+    confirmBtn.addEventListener("click", function () {
+        deleteForm.action = deleteUrl;
+        deleteForm.submit();
+    });
+
+    cancelBtn.addEventListener("click", function () {
+        modal.style.display = "none";
+    });
+
+
+    // ================= SEARCH + DATE FILTER =================
+    const searchInput = document.getElementById("seminarSearch");
+    const fromDateInput = document.getElementById("fromDate");
+    const toDateInput = document.getElementById("toDate");
+    const rows = document.querySelectorAll("#seminarTable tbody tr");
+    const noResultRow = document.getElementById("noResultRow");
+
+    searchInput.addEventListener("input", filterTable);
+    fromDateInput.addEventListener("change", filterTable);
+    toDateInput.addEventListener("change", filterTable);
+
+    function filterTable() {
+        const query = searchInput.value.toLowerCase();
+        const fromDate = fromDateInput.value;
+        const toDate = toDateInput.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            if (row.id === "noResultRow") return;
+
+            const topic = row.dataset.topic || "";
+            const faculty = row.dataset.faculty || "";
+            const rowDate = row.dataset.date || "";
+
+            let matchesSearch =
+                topic.includes(query) || faculty.includes(query);
+
+            let matchesDate = true;
+
+            if (fromDate && rowDate < fromDate) {
+                matchesDate = false;
+            }
+
+            if (toDate && rowDate > toDate) {
+                matchesDate = false;
+            }
+
+            const show = matchesSearch && matchesDate;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visibleCount++;
+        });
+
+        // Show/Hide "No Results"
+        if (visibleCount === 0) {
+            noResultRow.style.display = "";
+        } else {
+            noResultRow.style.display = "none";
+        }
     }
 
-    clearTimeout(window.searchTimer);
-    window.searchTimer = setTimeout(() => {
-        input.form.submit();
-    }, 400);
-}
-    (function () {
-        const modal = document.getElementById("deleteModal");
-        const deleteText = document.getElementById("deleteText");
-        const confirmBtn = document.getElementById("confirmDelete");
-        const cancelBtn = document.getElementById("cancelDelete");
-        const deleteForm = document.getElementById("deleteForm");
-
-        let deleteUrl = "";
-
-        document.querySelectorAll(".delete-btn").forEach(btn => {
-            btn.addEventListener("click", function () {
-                const id = this.dataset.id;
-                const name = this.dataset.name;
-
-                deleteUrl = `/delete_seminar/${id}/`;
-
-                deleteText.innerText = `Are you sure you want to delete seminar "${name}"?`;
-
-                modal.style.display = "flex";
-            });
-        });
-        // SEARCH + FILTER
-
-
-
-    })();
-    </script>
+})();
+</script>
         {% endblock %}
